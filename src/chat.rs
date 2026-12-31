@@ -202,7 +202,7 @@ mod tests {
         for s in ["Do you know how many uh monitors I have", "can you see both of my displays", "Bro, what apps are open right now", "Uh what's the time man", "Okay, uh, how much charge do I have"] {
             assert!(matches!(own(s), Some(Own::Say(_))), "{s}");
         }
-        for s in ["Okay, tell me which model you are currently using", "Can you tell me which model you are using right now", "tell me which model you are working", "Bro, which model you are currently using"] {
+        for s in ["Okay, tell me which model you are currently using", "Can you tell me which model you are using right now", "tell me which model you are working", "Hey, which model are you currently using"] {
             assert_eq!(own(s), Some(Own::Wish(Wish::Who)), "{s}");
         }
         assert_eq!(own("Can you switch it to the nine billion parameter one"), Some(Own::Wish(Wish::Model("9b".into()))));
