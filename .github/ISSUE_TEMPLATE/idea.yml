@@ -5,7 +5,7 @@ body:
   - type: textarea
     id: idea
     attributes:
-      label: What would you like to say to her, and what should happen?
+      label: What would you like to say to Autumn, and what should happen?
     validations:
       required: true
   - type: textarea

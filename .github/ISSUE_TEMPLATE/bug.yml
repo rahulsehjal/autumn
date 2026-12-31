@@ -25,7 +25,7 @@ body:
   - type: input
     id: mind
     attributes:
-      label: Who thinks for her, and in which language?
+      label: Which AI do you use, and in which language?
       description: For example ChatGPT with a plan, or Ollama with qwen3.5:4b. English.
   - type: textarea
     id: errors
