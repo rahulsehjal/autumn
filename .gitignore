@@ -1,6 +1,7 @@
 /target/
 /dist/
 /licences/collected/
+/licences/onnxruntime-ThirdPartyNotices.txt
 # The archive of the speech engine, if somebody keeps a copy here.
 /vendor/*.tar.bz2
 # Recordings, models and what a test leaves behind.

@@ -216,7 +216,7 @@ fn command(program: &Path) -> Command {
     c
 }
 
-/// The graphics card that will do the work, such as "NVIDIA GeForce RTX 2060".
+/// The graphics card that will do the work, such as "NVIDIA GeForce RTX 4070".
 /// None if it is left to the processor. This takes a second.
 pub fn card() -> Option<String> {
     let out = command(&program()?).arg("--list-devices").stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;

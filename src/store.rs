@@ -202,8 +202,8 @@ impl Settings {
     }
 
     fn moved(mut self) -> Self {
-        // Older versions could think through Claude Code, and the first one had
-        // nothing else. That way is gone, so somebody has to be chosen again.
+        // An older settings file may name a way to think that is gone. Then somebody
+        // has to be chosen again.
         self.more.remove("model");
         self.minds.remove("login");
         if self.company == "login" {
@@ -508,7 +508,7 @@ mod tests {
         let s = serde_json::from_str::<Settings>("{\"model\":\"haiku\"}").unwrap().moved();
         assert_eq!(s.hotkey, "ctrl+shift+space");
         assert!(s.listen && s.speak && s.place.is_none());
-        // The first version had only a model of Claude, and no key for it.
+        // A very old file has only a model in it, and no company.
         assert_eq!(s.mind(), None);
         assert!(!serde_json::to_string(&s).unwrap().contains("model"));
         assert_eq!(Settings::default().mind(), None);
@@ -517,9 +517,9 @@ mod tests {
         assert_eq!(s.mind(), None);
     }
 
-    /// Version 1.0 could also think through Claude Code.
+    /// An older settings file may name a way that is gone.
     #[test]
-    fn whoever_had_the_old_login_chooses_again() {
+    fn whoever_had_a_way_that_is_gone_chooses_again() {
         let load = |text: &str| serde_json::from_str::<Settings>(text).unwrap().moved();
         let minds = r#""minds":{"claude":{"model":"claude-opus-5-6","effort":"high"},"login":{"model":"haiku","effort":"low","address":"","efforts":null,"blind":false},"ollama":{"model":"tiny","address":"192.168.0.7:11434","blind":true}}"#;
         let s = load(&format!(r#"{{"company":"login",{minds},"ahead":false,"look":"dark","agreed":true,"introduced":true,"microphone":"a","shoes":[1,2]}}"#));

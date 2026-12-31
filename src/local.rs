@@ -283,7 +283,9 @@ impl Plan {
 
 /// A request that is complete and that is understood to its last word, so nobody
 /// has to wait long for more. What closes a window or has words to be written in
-/// it is none, because the next word can change it.
+/// it is none, because the next word can change it. Nor is what was done at the
+/// first pause already: nothing would be quicker, and "Open YouTube ... and play
+/// Yellow" would fall apart.
 pub fn is_whole(request: &str, installed: &[App]) -> bool {
     let p = plan(request, installed);
     let certain = |(i, s): (usize, &Instant)| match s {
@@ -294,7 +296,7 @@ pub fn is_whole(request: &str, installed: &[App]) -> bool {
         s if s.is_free() => p.ripe.get(i) == Some(&Ripe::Now),
         _ => p.ripe.get(i).is_some_and(|r| *r != Ripe::Later),
     };
-    p.rest.is_empty() && !p.steps.is_empty() && p.steps.iter().enumerate().all(certain)
+    p.rest.is_empty() && p.early(true).len() < p.steps.len() && p.steps.iter().enumerate().all(certain)
 }
 
 /// A short order that is complete as it is, such as "scroll down" or "next tab",
@@ -2059,17 +2061,18 @@ pub fn plan(request: &str, installed: &[App]) -> Plan {
         *all = request.trim().to_string();
     }
     let known = if plan.rest.is_empty() { found.last().map_or(0, |f| f.until) } else { usize::MAX };
-    plan.ripe = found.iter().map(|f| ripe(f, known > f.until)).collect();
+    plan.ripe = found.iter().map(|f| ripe(f, known > f.until, w.len() > 1)).collect();
     plan.base = found.iter_mut().map(|f| f.base.take()).collect();
     plan.steps = found.into_iter().map(|f| f.what).collect();
     plan
 }
 
 /// When this may be done. `followed` is true if the words behind it are
-/// understood, or are for whoever thinks.
-fn ripe(f: &Found, followed: bool) -> Ripe {
+/// understood, or are for whoever thinks. A comma behind a single word means
+/// little (`more` is false): "Mute, the microphone", "Play, uh, something else".
+fn ripe(f: &Found, followed: bool, more: bool) -> Ripe {
     // Behind "search for salt and" there may be pepper, and no other order.
-    let over = followed || (f.over && !f.what.is_free());
+    let over = followed || (f.over && more && !f.what.is_free());
     match f.is_clear() {
         false => Ripe::Later,
         true if f.whole || over => Ripe::Now,
@@ -2296,7 +2299,7 @@ mod tests {
             ("In Chrome search for a game", "search for \"a game\" in Google Chrome"), ("Go go back man", "press alt+left in the browser"),
             // These are answered in `chat`.
             ("Do you know how many uh monitors I have", "?"), ("can you see both of my displays", "?"), ("Okay, tell me which model you are currently using", "?"),
-            ("Can you tell me which model you are using right now", "?"), ("tell me which model you are working", "?"), ("Bro, which model you are currently using", "?"),
+            ("Can you tell me which model you are using right now", "?"), ("tell me which model you are working", "?"), ("Hey, which model are you currently using", "?"),
             ("Can you switch it to the nine billion parameter one", "?"),
             ("I'm talking about Edge Browser", "open Microsoft Edge"), ("Open up our Edge browser", "open Microsoft Edge"), ("Yeah, like that full screen", "go to full screen"),
             ("The new tab search for Yahoo", "search for \"Yahoo\" in a new tab"), ("Okay, can you open up a new tab", "open a new tab"),
@@ -2390,11 +2393,11 @@ mod tests {
             ("search for spinning tops", "search for \"spinning tops\""),
             ("open chrome and search for cheap flights and open the first result",
             "search for \"cheap flights\" in a new tab in Google Chrome; on the screen: open the first result"), ("go to google and type best phones",
-            "search Google for \"best phones\""), ("Can you search on Google for the best laptop bro", "search Google for \"the best laptop\""),
+            "search Google for \"best phones\""), ("Can you search on Google for the best laptop please", "search Google for \"the best laptop\""),
             ("search for best restaurants in Toronto in Chrome", "search for \"best restaurants in Toronto\" in Google Chrome"),
             ("find cheap flights on google", "search Google for \"cheap flights\""), ("open a new tab to search for cats", "search for \"cats\" in a new tab"),
             ("search for flights and then scroll down", "search for \"flights\"; scroll down 5"),
-            ("Okay, uh, can you open up the YouTube and search for uh Punjabi songs", "search YouTube for \"Punjabi songs\" in a new tab"), ("Open up the Chrome and go to the Gmail",
+            ("Okay, uh, can you open up the YouTube and search for uh jazz songs", "search YouTube for \"jazz songs\" in a new tab"), ("Open up the Chrome and go to the Gmail",
             "open https://mail.google.com in a new tab in Google Chrome"), ("Can you go to the Instagram", "open https://www.instagram.com"),
             ("Open up a Chrome and open up a YouTube", "open https://www.youtube.com in a new tab in Google Chrome"), ("Can you search for uh weather in Toronto",
             "search for \"weather in Toronto\""), ("Search YouTube for how to make butter chicken and play the first video",

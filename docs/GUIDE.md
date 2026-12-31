@@ -29,7 +29,7 @@ You can see what she is doing without any colours: the hole in the A looks aroun
 
 ![Five languages](screenshots/languages.png)
 
-All three are in the settings under **Voice**, and you can also just say it.
+All three are in the settings under **Voice**, and you can also just say it. A change counts at once. Another language takes some seconds to load. What you say in that time, once she has finished talking, is not lost.
 
 | | |
 |---|---|
@@ -42,7 +42,7 @@ All three are in the settings under **Voice**, and you can also just say it.
 - A new language needs its speech files once. A click on it downloads them: 683 MB for Hindi, Spanish and French together, 289 MB for Punjabi. They come from Hugging Face, each file is compared with a fixed checksum, and a download that was interrupted goes on where it stopped. Nothing is downloaded without your click.
 - The most common short orders work without any AI in every language, such as "stop", "open ...", "scroll down". Everything longer goes to the AI, which answers in your language. Small models know English best.
 - The settings themselves are in English.
-- Henry is mixed on your PC from the free voices of Kokoro (`src/butler.rs`), with a calm pace, British sounds and a small room around him. He is nobody's copy. In the other languages, a voice of that language is mixed in, so that he is understood.
+- Henry is mixed on your PC from the free voices of Kokoro (`src/butler.rs`), with a calm pace, British sounds and a small room around him. He is nobody's copy. In Hindi, Spanish and French, a voice of that language is mixed in, so that he is understood. In Punjabi, another man's voice speaks for him.
 
 ## Who thinks for her
 
@@ -60,7 +60,7 @@ Later, right-click the A and choose **Settings**, or say "open your settings". C
 | Another server | its address. Any server that works like OpenAI's: llama.cpp, Unsloth, Jan, KoboldCpp, vLLM, or one in your own company |
 
 - **One key is for all models of a company**, and for every effort. Haiku and Opus do not have different keys. Effort is only a setting: more is cleverer and slower.
-- **A key costs money for each request**, and it needs credit of its own. The plan that you pay at claude.ai or elsewhere does not pay for a key. Only ChatGPT lets you use your plan here, without a key. "Think while you are still speaking" makes her quicker, but sends more requests; switch it off to save money.
+- **A key costs money for each request**, and it needs credit of its own. The plan that you pay at claude.ai or elsewhere does not pay for a key. Only ChatGPT lets you use your plan here, without a key. **Think ahead** (Settings, **General**) makes her quicker, but sends more requests. Switch it off to save money; then only the first program or page that you name opens before you have finished.
 - **Small models** (up to about 14 billion parameters) get a short set of rules and can only write valid steps. If they run on this PC, they also read the screen while you are still speaking.
 - Models with **no pictures** beside their name can do most things, but cannot look at a screenshot or at a picture in Paint. What Autumn draws by heart works with them as well.
 - You can also say it: "use the Gemini model", "switch to Opus", "use high effort", "think harder", "which model are you using?".
@@ -91,7 +91,8 @@ Speech is recognised on this PC by [sherpa-onnx](https://github.com/k2-fsa/sherp
 | Hindi, Spanish, French | [Nemotron 3.5](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) | `speech-many` |
 | Punjabi | [IndicConformer](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx) by AI4Bharat | `punjabi\hear` |
 
-- She starts while you are still speaking. In "open Chrome and play a song on YouTube", Chrome opens as soon as it is clear that you mean Chrome, and the rest follows when you have said it. Only steps that harm nothing are done that early. The others wait until you have finished your sentence.
+- She starts while you are still speaking. In "open Chrome and play a song by The Weeknd on YouTube", Chrome opens as soon as it is clear that you mean Chrome, and the song is looked up as soon as you have said "YouTube". Only steps that harm nothing are done that early: opening, searching, scrolling, the volume and music. Clicking, writing, drawing, closing, deleting and sending wait until you have finished your sentence. In Hindi and Punjabi, "not" can come last, so the last order waits a moment longer there.
+- In English she expects the names of your programs and open windows, and puts a name right that she has misheard.
 - If your sentence sounds unfinished, she waits a little longer.
 - A Bluetooth headset is preferred, then the microphone that Windows uses. The settings let you choose another one. While a Bluetooth headset's microphone is open, everything in that headset sounds like a telephone.
 - If the microphone disappears or stops working, she goes on with another one, or keeps trying until there is one.
@@ -135,7 +136,7 @@ She makes the page larger first if a new page is tiny. If there is already a pic
 
 | | |
 |---|---|
-| She does not hear you | Settings, **Voice**: is the right microphone chosen? Is the speech model for your language there? In Windows: Settings, Privacy & security, Microphone, "Let desktop apps access your microphone" |
+| She does not hear you | Settings, **Talk**: is the right microphone chosen? Settings, **Voice**: are the speech files for your language there? In Windows: Settings, Privacy & security, Microphone, "Let desktop apps access your microphone" |
 | She does not start | The `.dll` files have to lie next to `autumn.exe`. Unpack the whole zip |
 | Windows warns before the first start | See [Install](../README.md#install) |
 | She misunderstands a name | Say it once more, or type it with **Ctrl+Shift+Space** |

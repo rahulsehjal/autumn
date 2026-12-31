@@ -1,6 +1,6 @@
 name: An idea
 description: What should she learn?
-labels: [idea]
+labels: [enhancement]
 body:
   - type: textarea
     id: idea

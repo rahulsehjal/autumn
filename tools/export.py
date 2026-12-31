@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 # Such files stay at home, whoever has added them.
-PRIVATE = re.compile(r"(^|/)(\.claude|\.wingman|target|dist|LaunchVideo[^/]*|notes|briefs|personal|recordings)(/|$)|\.(wav|mp3|m4a|mp4|mov|gguf|onnx|log|raw|pem|key|env)$|(^|/)(CLAUDE\.md|out[^/]*\.txt)$", re.I)
+PRIVATE = re.compile(r"(^|/)(\.claude|\.wingman|target|dist|recordings)(/|$)|\.(wav|mp3|m4a|mp4|mov|gguf|onnx|log|raw|pem|key|env)$|(^|/)(CLAUDE\.md|out[^/]*\.txt)$", re.I)
 NEEDED = ["Cargo.lock", ".cargo/config.toml", "LICENSE", "THIRD-PARTY.md", "PRIVACY.md", "README.md", "vendor/loqui-g2p/Cargo.toml", "licences/RUST-CRATES.md", ".github/workflows/build.yml"]
 FINDS = {
     "a key": rb"sk-(?:proj-|ant-)?(?=[A-Za-z0-9_-]*[A-Za-z][0-9])[A-Za-z0-9_-]{24,}|AIza[A-Za-z0-9_-]{35}|gsk_[A-Za-z0-9]{30,}|xai-[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}|hf_[A-Za-z0-9]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY",
@@ -35,8 +35,6 @@ def files():
 
 def look(all, words=()):
     bad = [f"{n} is missing" for n in NEEDED if n not in all]
-    if "src/claude.rs" in all:
-        bad.append("this is the personal edition of its owner")
     me = os.environ.get("USERNAME", "").encode()
     for name, data in all.items():
         if PRIVATE.search(name):

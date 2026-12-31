@@ -13,8 +13,9 @@ This is a shortened copy, see CHANGES.md. Third-party material embedded in it:
 
   spaCy English tokenizer rules (spaCy 3.8.16) — https://github.com/explosion/spaCy
   Copyright (c) 2016-2026 ExplosionAI GmbH, 2016 spaCy GmbH, 2015 Matthew Honnibal.
-  MIT License. The special cases are in data/spacy-en-special-cases.json; the
-  other rules and the algorithm are reimplemented in src/tokenize.rs.
+  MIT License, with the words in LICENSE under this copyright. The special cases
+  are in data/spacy-en-special-cases.json; the other rules and the algorithm are
+  reimplemented in src/tokenize.rs.
 
   POS tagger weights (data/tagger-en.bin) are original to
   loqui: an averaged perceptron trained on public-domain Project Gutenberg
@@ -25,4 +26,5 @@ This is a shortened copy, see CHANGES.md. Third-party material embedded in it:
     data/g2p-en-us.safetensors
       https://huggingface.co/PeterReid/graphemes_to_phonemes_en_us
       (revision a5631b285d18d59483c32c0c3379cb9fac924f4b)
-  Apache License 2.0. BART model trained on the misaki lexicons.
+  Apache License 2.0; copy at data/LICENSE-misaki-Apache-2.0. BART model trained
+  on the misaki lexicons.

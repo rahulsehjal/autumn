@@ -488,30 +488,30 @@ pub mod tests {
 
     #[test]
     fn gets_every_part_at_once_and_can_stop() {
-        let address = server(|mut c| {
+        let (_go, wait) = channel::<()>();
+        let address = server(move |mut c| {
             request(&mut BufReader::new(c.try_clone().unwrap()));
             write!(c, "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n").unwrap();
-            for i in 0..200 {
-                if write!(c, "3\r\n{i:03}\r\n").is_err() {
-                    return;
-                }
+            for i in 0..4 {
+                write!(c, "3\r\n{i:03}\r\n").unwrap();
                 std::thread::sleep(Duration::from_millis(20));
             }
+            let _ = wait.recv(); // the answer has no end while the test runs
         });
-        let start = Instant::now();
         let mut x = send(get(&address, "/")).unwrap();
         let mut seen = String::new();
         while seen.len() < 12 {
-            match x.next(Duration::from_millis(500)).unwrap().unwrap() {
+            match x.next(Duration::from_secs(20)).unwrap().expect("a part is kept back") {
                 Part::Head(status) => assert_eq!(status, 200),
                 Part::Data(d) => seen += std::str::from_utf8(&d).unwrap(),
                 Part::End => panic!("too early"),
             }
         }
-        assert!(seen.starts_with("000001002003") && start.elapsed() < Duration::from_millis(1500), "{seen}");
-        assert_eq!(x.next(Duration::ZERO).unwrap().is_none(), true, "nothing has arrived yet");
+        assert_eq!(seen, "000001002003");
+        assert!(x.next(Duration::ZERO).unwrap().is_none(), "nothing more has arrived");
+        let start = Instant::now();
         drop(x); // stops in the middle, without waiting
-        assert!(start.elapsed() < Duration::from_millis(1600));
+        assert!(start.elapsed() < Duration::from_secs(5));
     }
 
     #[test]

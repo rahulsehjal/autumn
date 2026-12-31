@@ -1073,9 +1073,10 @@ impl Agent {
         if self.again.is_some() && local::more(text) {
             return Ok(());
         }
-        let plan = self.plan(text);
+        let plan = self.plan(text, pause);
         let mut steps = if self.ahead { plan.early(pause && !speech::unfinished(text)) } else { plan.first(pause) };
-        self.keep_page(&plan, &mut steps);
+        let page = self.target().ok().filter(Window::is_web).map(|w| w.title);
+        self.begun.keep_page(&plan, &mut steps, page.as_deref());
         let idle = plan.steps.is_empty() && !pause;
         self.soon = Some(Soon { steps, all: plan.steps.len(), rest: plan.rest, pause });
         self.hurry();
@@ -1084,21 +1085,6 @@ impl Agent {
             self.seen = self.target().ok().and_then(|w| self.read(&w).ok());
         }
         Ok(())
-    }
-
-    /// "On this page" and "in a new tab" can still follow a pause, and then what is in
-    /// front has to stay. So a search gets a tab of its own, unless there is only a list
-    /// of results, and any other page waits.
-    fn keep_page(&self, plan: &local::Plan, steps: &mut Vec<Instant>) {
-        let Some(i) = steps.iter().position(|s| matches!(s, Instant::Page(_))).filter(|i| self.begun.at(*i).is_none()) else { return };
-        let Instant::Page(p) = &mut steps[i] else { return };
-        if p.at != At::Here || plan.ripe.get(i) == Some(&local::Ripe::Now) || !self.target().is_ok_and(|w| w.is_web() && !may_go(&w.title)) {
-            return;
-        }
-        match p.what {
-            What::Search(..) => p.at = At::Tab,
-            _ => steps.truncate(i),
-        }
     }
 
     /// What was opened in place of another page leaves nothing of that.
@@ -1220,12 +1206,15 @@ impl Agent {
     }
 
     /// What needs no model. Without a drawing that she knows, a wish for colours
-    /// is about something else.
-    fn plan(&self, text: &str) -> local::Plan {
+    /// is about something else. `ended`: nobody goes on speaking at once.
+    fn plan(&self, text: &str, ended: bool) -> local::Plan {
         if stencils::brought_back(text) && self.made.iter().any(|m| Some(m.window) == self.target && m.undone != m.wiped) {
             return local::Plan { steps: vec![Instant::Shortcut("ctrl+y".into(), 1)], left: vec![text.into()], ..Default::default() };
         }
-        let english = early::in_english(tongue::current(), text);
+        if !ended && early::may_be_taken_back(text) {
+            return local::Plan { rest: text.into(), ..Default::default() };
+        }
+        let english = early::in_english(tongue::current(), text, ended);
         let mut plan = local::plan(english.as_deref().unwrap_or(text), &self.apps);
         if plan.steps.is_empty() && english.is_some() {
             plan.rest = text.into(); // the AI gets it as it was said
@@ -1367,7 +1356,7 @@ impl Agent {
         if let Some(rows) = lists::heard(request, &ink::lines()).filter(|_| !self.dry_run) {
             return Ok(self.keep_list(rows));
         }
-        let mut plan = self.plan(request);
+        let mut plan = self.plan(request, true);
         if let Some(i) = self.again.take().filter(|_| local::more(request)) {
             (plan.steps, plan.left, plan.rest) = (vec![i], vec![request.into()], String::new());
         }
@@ -1807,7 +1796,9 @@ impl Agent {
         }
         let label = pages.iter().map(page_label).collect::<Vec<_>>();
         if let Some(w) = &window {
-            let empty = local::is_blank(&w.title);
+            // The page that she has just opened may not have a title yet.
+            let filled = matches!(self.begun.steps().last(), Some(Instant::Page(p)) if p.what != What::Blank);
+            let empty = local::is_blank(&w.title) && !filled;
             if in_front.is_none() {
                 win::activate(w.hwnd)?;
                 self.target = Some(w.hwnd);
@@ -2003,7 +1994,9 @@ impl Agent {
             // The third of them may still come, or be further down already.
             let grows = fresh && p.counts;
             let bare = from.no_page() || (fresh && ground::main_items(&from).is_empty());
-            let waits = w.is_web() && p.hits.is_empty() && (bare || grows) && !asks_first(&from) && start.elapsed() < patience;
+            // "Play Despacito" can be searched for while the first page still loads.
+            let searched = || self.player() == Some(true) && local::on_youtube(words, &self.apps).is_some();
+            let waits = w.is_web() && p.hits.is_empty() && (bare || grows) && !asks_first(&from) && start.elapsed() < patience && !searched();
             if p.hits.is_empty() && w.is_web() && (!waits || (grows && !bare)) {
                 from = self.uia.whole(&w)?; // it may be further down
                 p = choose(&from);
@@ -3088,11 +3081,7 @@ impl Agent {
         if let Some(a) = aside.filter(|_| !new) {
             text += &format!("({a})\n");
         }
-        let opened = (!self.early.is_empty()).then(|| format!("opened {}", self.early.join(", ")));
-        let done: Vec<String> = opened.into_iter().chain(self.deeds.iter().cloned()).collect();
-        if !done.is_empty() {
-            text += &format!("ALREADY DONE for this request: {}\n", done.join("; "));
-        }
+        text += &already_done(&self.early, &self.deeds);
         let (snap, screen, image) = self.look();
         if let Err(e) = self.brain.ask(&text, &screen, image.as_deref()) {
             (self.untold, self.aside) = (untold, aside);
@@ -3154,7 +3143,7 @@ impl Agent {
             } else if let Some(update) = self.spoken_to().then(steer::take).flatten() {
                 self.heed(&update, "");
                 alone = false; // it is no longer about `request` alone
-                news += &format!("USER UPDATE: {update}\nAnything in your last reply that is not listed above as ok was NOT carried out.\n{}", unheard(voice::unheard().as_deref()));
+                news += &format!("USER UPDATE: {update}\n{}Anything in your last reply that is not listed above as ok was NOT carried out.\n{}", mend::note(&update), unheard(voice::unheard().as_deref()));
             } else if let Some((q, more)) = r.end.as_ref().and_then(|n| Some((n.question.clone()?, n.more))) {
                 // A window that is still opening would take the keyboard from the user.
                 let failed = self.arrive().err();
@@ -3170,7 +3159,7 @@ impl Agent {
                 self.told += &format!(" {q}");
                 self.heed(&a, &q);
                 alone = false;
-                news += &format!("USER ANSWER: {a}\n");
+                news += &format!("USER ANSWER: {a}\n{}", mend::note(&a));
                 if let Some(h) = self.target {
                     let _ = win::activate(h);
                 }
@@ -3227,8 +3216,10 @@ impl Agent {
                 let said = if self.told.trim().is_empty() { String::new() } else { format!("YOU HAVE SAID{}: {}\n", if other { " in your old manner, and the user has not heard the end of it" } else { "" }, ending(self.told.trim(), 600)) };
                 let before = if before.is_empty() { before } else { format!("BEFORE THAT, the oldest first:\n{}\n", ending(&before, 3000)) };
                 news = format!(
-                    "{}USER REQUEST: {request}\n(You are already working on this; the conversation had to be restarted. Go on, and do nothing twice.)\n{before}{said}{news}",
-                    store::memory()
+                    "{}USER REQUEST: {request}\n{}(You are already working on this; the conversation had to be restarted. Go on, and do nothing twice.)\n{}{before}{said}{news}",
+                    store::memory(),
+                    mend::note(request),
+                    already_done(&self.early, &self.deeds)
                 );
             }
             broke = r.failed && !r.excused || (broke && r.steps == 0);
@@ -3416,7 +3407,7 @@ impl Agent {
         if said.is_empty() || steer::urgent() {
             return;
         }
-        let plans: Vec<local::Plan> = said.iter().map(|t| self.plan(t)).collect();
+        let plans: Vec<local::Plan> = said.iter().map(|t| self.plan(t, true)).collect();
         if !plans.iter().all(|p| p.rest.is_empty() && !p.steps.is_empty() && p.steps.iter().all(quick)) {
             return;
         }
@@ -5228,6 +5219,14 @@ fn wishes_about(name: Option<&str>, now: &[Sketched], made: &[&Made]) -> Option<
     count().or(name.is_none().then_some(1))
 }
 
+/// What was done while the user was still speaking. A conversation that begins again in
+/// the middle of the request, perhaps in another language, has to know it as well.
+fn already_done(opened: &[String], deeds: &[String]) -> String {
+    let opened = (!opened.is_empty()).then(|| format!("opened {}", opened.join(", ")));
+    let done: Vec<String> = opened.into_iter().chain(deeds.iter().cloned()).collect();
+    if done.is_empty() { String::new() } else { format!("ALREADY DONE for this request: {}\n", done.join("; ")) }
+}
+
 /// The user may have begun to speak in the middle of an answer.
 fn unheard(missed: Option<&str>) -> String {
     missed.map_or(String::new(), |t| format!("(They have not heard the end of this from you: {t:?}. Only if it still matters, say it again together with the new answer.)\n"))
@@ -5315,12 +5314,6 @@ fn label(c: &Instant) -> String {
         Instant::Page(p) => page_label(p),
         other => other.to_string().trim_start_matches("open ").to_string(),
     }
-}
-
-/// True if this page can be replaced without a question: an empty one, or one where
-/// people only look for something. `title` is that of the browser.
-fn may_go(title: &str) -> bool {
-    local::is_blank(title) || sites::in_front(title).is_some_and(|s| s.takes_searches() || s.name() == sites::GOOGLE.name())
 }
 
 /// True if this is what a step is called. It names the browser only if the user has
@@ -5533,6 +5526,13 @@ mod tests {
     }
 
     #[test]
+    fn what_was_done_early_is_told() {
+        let all = |l: &[&str]| l.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(already_done(&all(&["Google Chrome", "YouTube"]), &all(&["scroll down 2"])), "ALREADY DONE for this request: opened Google Chrome, YouTube; scroll down 2\n");
+        assert_eq!((already_done(&[], &all(&["mute"])).as_str(), already_done(&[], &[]).as_str()), ("ALREADY DONE for this request: mute\n", ""));
+    }
+
+    #[test]
     fn notices_a_model_that_is_stuck_on_one_line() {
         let step = |line: &str| match parse_line(line).unwrap() {
             Line::Step { action, .. } => action,
@@ -5628,7 +5628,7 @@ mod tests {
         assert_eq!(sent(unhinged, "बिल्कुल कर दो\nक्या मेरा अंदाज़ 'अनहिंज्ड' कर दूँ?", "").unwrap(), [Wish::Mood(Mood::Unhinged)]);
         assert_eq!(sent(unhinged, "बिल्कुल कर दो", "तुम अनहिंज्ड बनो").unwrap(), [Wish::Mood(Mood::Unhinged)]);
         assert_eq!(sent(butler, "ਤੂੰ ਆਪਣਾ ਹਰੂਮ ਹੈ ਬਟਲਰ ਚ ਚੇਂਜ ਕਰ ਲਾ", "").unwrap(), [Wish::Mood(Mood::Butler)]);
-        assert_eq!(sent(r#"{"action":"autumn","voice":"Jarvis"}"#, "I want you to switch to JavaS", "").unwrap(), [Wish::Person(Person::Jarvis)]);
+        assert_eq!(sent(r#"{"action":"autumn","voice":"Jarvis"}"#, "Please switch to JavaS", "").unwrap(), [Wish::Person(Person::Jarvis)]);
         // Only what they have asked for is done.
         assert_eq!(sent(r#"{"action":"autumn","voice":"Autumn","replies":"voice"}"#, "बैक टू ऑटम", "").unwrap(), [Wish::Person(Person::Autumn)]);
         assert_eq!(sent(r#"{"action":"autumn","replies":"voice"}"#, "बैक टू ऑटम", "").unwrap_err(), "the user has not asked for other replies");
@@ -6044,10 +6044,6 @@ mod tests {
     fn recognises_equal_words() {
         assert_eq!(plain_words("Open Paint, and draw a hut."), plain_words("open paint and draw a hut"));
         assert_ne!(plain_words("draw a hut"), plain_words("draw a hat"));
-        // At a pause, a search takes the place of another, but not of a form.
-        for (title, goes) in [("New Tab - Google Chrome", true), ("cheap flights - Google Search - Google Chrome", true), ("lofi - YouTube - Brave", true), ("Application form - Google Chrome", false), ("Inbox (3) - Gmail - Google Chrome", false)] {
-            assert_eq!(may_go(title), goes, "{title}");
-        }
         // What was opened is found again, whether or not a browser was named.
         let chrome = apps::pretend(&["Google Chrome"]).pop();
         let cats = |browser| local::Page { what: What::Search("cats".into(), Some(sites::YOUTUBE)), at: At::Tab, browser };

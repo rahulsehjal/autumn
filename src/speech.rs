@@ -48,7 +48,11 @@ const VERBS: &[&str] = &[
     "press", "select", "launch", "start", "close", "delete", "remove", "change", "move", "turn", "set", "come", "tell", "give", "bring", "keep", "take",
 ];
 /// Behind "the", these stand before what they belong to.
-const KINDS: &[&str] = &["upper", "lower", "same", "new", "whole", "entire"];
+const KINDS: &[&str] = &["upper", "lower", "new", "whole", "entire"];
+/// "On the left hand side" and nothing else: what is to happen there comes next.
+const PLACES: &[&str] = &["the", "left", "right", "upper", "lower", "top", "bottom", "other", "first", "second", "hand", "side", "half", "one", "monitor", "screen", "window"];
+/// "And" is often no more than an "N". But here it is a key.
+const KEYS: &[&str] = &["press", "hit", "type", "control", "ctrl", "shift", "alt", "letter", "key", "plus"];
 /// The same in the other languages. In Hindi and Punjabi, the verb comes last,
 /// so a sentence that ends with it is complete.
 const HINDI: &[&str] = &[
@@ -66,6 +70,15 @@ const SPANISH: &[&str] = &[
 const FRENCH: &[&str] = &[
     "et", "ou", "mais", "puis", "ensuite", "alors", "le", "la", "les", "l'", "un", "une", "des", "mon", "ma", "mes", "ton", "ta", "à", "au", "aux", "de", "du", "d'", "avec", "dans", "sur", "pour", "par", "que", "qui", "parce", "si",
     "sans", "très", "plus", "je", "tu", "veux", "peux", "pourrais", "ouvre", "ouvrir", "cherche", "chercher", "écris", "écrire", "mets", "mettre", "dessine", "dessiner", "fais", "faire", "ferme", "fermer", "envoie", "envoyer", "ce", "cette", "euh",
+];
+/// It is worth waiting for more after these, but whole sentences end with them as
+/// well: "as fast as you can", "do it now", "for me", "a little more", "what can you do".
+const PERHAPS: &[&str] = &[
+    "can", "could", "would", "will", "want", "some", "very",
+    "फिर", "तो", "एक", "यह", "वह", "वाला", "वाली", "वाले", "नाम", "लिए", "साथ", "अब", "अभी",
+    "ਫਿਰ", "ਫੇਰ", "ਤਾਂ", "ਇੱਕ", "ਇਕ", "ਇਹ", "ਉਹ", "ਵਾਲਾ", "ਵਾਲੀ", "ਵਾਲੇ", "ਲਈ", "ਨਾਲ", "ਹੁਣ",
+    "luego", "entonces", "un", "una", "para", "si", "más", "quiero", "puedes", "abrir", "buscar", "escribir", "poner", "dibujar", "hacer", "cerrar", "enviar", "este", "esta", "eh",
+    "ou", "puis", "ensuite", "alors", "une", "avec", "sur", "qui", "plus", "tu", "veux", "peux", "ouvrir", "chercher", "écrire", "mettre", "dessiner", "faire", "fermer", "envoyer", "euh",
 ];
 /// Seconds of sound kept from before somebody was noticed to speak, so that
 /// the first sound of the first word is not lost.
@@ -146,11 +159,16 @@ const LOOK_AGAIN: Duration = Duration::from_secs(3);
 const LOUDNESS: f32 = -20.0;
 const RAISE: f32 = 30.0;
 const ONSET: f32 = 10.0;
+/// Whoever is louder than expected is raised less from then on. So much louder is
+/// still no harm.
+const SPARE: f32 = 3.0;
 /// One or two words that are so much softer than the user were said by somebody
 /// else. After each of them, a little softer ones count, in case the user has gone
 /// away from the microphone.
 const FAR: f32 = 11.0;
 const FARTHER: f32 = 1.5;
+/// So many seconds after her question, a soft "No" may be the answer.
+const ANSWER: f32 = 12.0;
 
 pub enum Heard {
     /// The microphone is open. True if somebody is in the middle of a sentence.
@@ -584,18 +602,18 @@ impl Sentence<'_> {
 
 /// True if a sentence cannot, or probably does not, end here.
 pub fn unfinished(text: &str) -> bool {
-    ends_openly(text).is_some()
+    ends_openly(tongue::current(), text).is_some()
 }
 
 /// True if a sentence certainly has no end.
 pub fn breaks_off(text: &str) -> bool {
-    ends_openly(text) == Some(true)
+    ends_openly(tongue::current(), text) == Some(true)
 }
 
 /// Whether the sentence has no end, or `Some(false)` if it may have one.
-fn ends_openly(text: &str) -> Option<bool> {
+fn ends_openly(t: Tongue, text: &str) -> Option<bool> {
     let lower = text.to_lowercase();
-    let more = match tongue::current() {
+    let more = match t {
         Tongue::English => &[],
         Tongue::Hindi => HINDI,
         Tongue::Punjabi => PUNJABI,
@@ -605,20 +623,22 @@ fn ends_openly(text: &str) -> Option<bool> {
     if !more.is_empty() {
         let bare = lower.trim_end_matches(|c: char| c.is_whitespace() || matches!(c, '.' | ',' | '\u{2026}' | '\u{964}'));
         let last = bare.rsplit(char::is_whitespace).next().unwrap_or_default().trim_start_matches(|c: char| c.is_ascii_punctuation() || matches!(c, '\u{BF}' | '\u{A1}'));
-        return (more.contains(&last) || text.trim_end().ends_with(',')).then_some(true);
+        return (more.contains(&last) || text.trim_end().ends_with(',')).then_some(!PERHAPS.contains(&last));
     }
     let words: Vec<&str> = lower.split(|c: char| !c.is_alphanumeric() && c != '\'').filter(|w| !w.is_empty()).collect();
     let Some(last) = words.last() else { return None };
     // Whole sentences that end like half ones, and half ones that end like whole ones.
     match words[..] {
-        ["thank" | "love", "you"] | [.., "thank" | "love" | "and" | "about" | "with" | "for", "you"] | ["how" | "who", "are", "you"] => return None,
-        ["to", "me"] | ["now" | "please" | "hey"] | ["okay" | "ok" | "and" | "yeah", "now"] | [.., "timer", "for", _] => return Some(true),
+        ["thank" | "love", "you"] | [.., "thank" | "love" | "and" | "about" | "with" | "for", "you"] | [.., "how" | "who" | "where" | "old" | "tall", "are", "you"] => return None,
+        ["to", "me"] | ["and", "ten"] | ["now" | "please" | "hey"] | ["okay" | "ok" | "and" | "yeah", "now"] | [.., "timer", "for", _] => return Some(true),
         [.., "did" | "do" | "does" | "are" | "have" | "can" | "could" | "would" | "will", "you"] | [.., "there" | "here" | "that" | "it", "is", "no"] => return Some(true),
         [.., "the" | "a" | "this", k] if KINDS.contains(&k) => return Some(true),
+        ["on" | "in", ref rest @ ..] if rest.len() > 1 && rest.iter().all(|w| PLACES.contains(w)) => return Some(false),
+        [.., "n"] if !words.iter().any(|w| KEYS.contains(w)) => return Some(false),
         _ => {}
     }
     if DANGLING.contains(last) || text.trim_end().ends_with(',') || matches!(words[..], [.., "open" | "bring" | "pull" | "look", "up"]) {
-        return Some(true);
+        return Some(!PERHAPS.contains(last));
     }
     let complete = match words[..] {
         [.., "click" | "press" | "hit", b] | [.., "click", "on", b] => VERBS.contains(&b),
@@ -728,6 +748,7 @@ impl Talk<'_> {
     /// True if there are other words now.
     fn hear(&mut self, samples: &[f32], ear: &Ear) -> bool {
         let mut sound = samples.to_vec();
+        self.raise = self.raise.min(LOUDNESS + SPARE - ear.now()).max(0.0);
         raise(&mut sound, self.raise);
         // What reads everything again and again finds letters in every noise.
         if ear.voiced() - self.voiced < VOICED && self.sentence.wait(&sound) {
@@ -737,14 +758,17 @@ impl Talk<'_> {
     }
 
     /// Whether anybody has said these words, or the recogniser only made them of
-    /// a noise. `usual`: how loud the user speaks, once that is known.
-    fn is_real(&self, ear: &Ear, usual: Option<f32>) -> bool {
+    /// a noise. `usual`: how loud the user speaks, once that is known. `over`: they
+    /// have stopped speaking, at least for a moment.
+    fn is_real(&self, ear: &Ear, usual: Option<f32>, over: bool) -> bool {
         let (text, voiced) = (self.sentence.text(), ear.voiced() - self.voiced);
         let short = text.split_whitespace().count() < WHISPER;
         let few = short || matches!(self.sentence.sound, Listening::Whole { .. });
-        // Scraps of what others say far away. But "Stop" counts, however it is said.
-        let far = short && usual.is_some_and(|u| self.loudest < u - FAR);
-        let clear = || steer::means_stop(&self.words().0) || attention::called(&self.words().0).is_some();
+        // Scraps of what others say far away. But "Stop" counts, however it is said,
+        // and so do an order, an answer, and what was reported already.
+        let awaited = EXPECTED.load(Ordering::Relaxed) || has_asked(voice::silence(), voice::saying().as_deref());
+        let far = short && !self.told.get() && !awaited && usual.is_some_and(|u| self.loudest < u - FAR);
+        let clear = || is_clear(&self.words().0, over);
         voiced >= if mend::hums(text) { HUMMED } else if few { VOICED } else { 0.0 } && (!far || clear())
     }
 
@@ -769,6 +793,19 @@ impl Talk<'_> {
         mend::remember(&words);
         Some(how(words))
     }
+}
+
+/// Whether she has just asked something. After "Done.", nobody has to answer, and
+/// what others say far away is no answer.
+fn has_asked(silence: f32, last: Option<&str>) -> bool {
+    silence < ANSWER && last.is_some_and(|s| s.trim_end().ends_with('?'))
+}
+
+/// Nobody but the user says this, however softly: "Stop", "Close Brave", or her name.
+/// An order has to be `over`: what a television says far away goes on, and nothing
+/// is done in the middle of it.
+fn is_clear(words: &str, over: bool) -> bool {
+    steer::means_stop(words) || attention::called(words).is_some() || (over && steer::orders(words))
 }
 
 /// Counts the sentences. A noise can bring hundreds in a minute, a person cannot.
@@ -993,7 +1030,7 @@ fn listen(model: &Recognizer, inbox: &Receiver<Command>, source: &Source, line: 
             Some(t) => {
                 t.age += samples.len() as f32 / RATE as f32;
                 t.loudest = t.loudest.max(ear.now());
-                if t.hear(&samples, &ear) && t.is_real(&ear, usual) {
+                if t.hear(&samples, &ear) && t.is_real(&ear, usual, false) {
                     tell(&t, Heard::Partial, near);
                 }
                 if !t.sound.is_empty() {
@@ -1013,7 +1050,7 @@ fn listen(model: &Recognizer, inbox: &Receiver<Command>, source: &Source, line: 
                     sentence: warm.take().filter(Sentence::is_done).map_or_else(|| model.begin(), Sentence::ready), age: 0.0, paused: false, echo, mixed: speaking, told: Cell::new(false), sound: Vec::new(),
                     voiced: (ear.voiced() - ear.voiced_lately()).max(counted), raise, loudest: ear.now(),
                 };
-                if t.hear(&sound, &ear) && t.is_real(&ear, usual) {
+                if t.hear(&sound, &ear) && t.is_real(&ear, usual, false) {
                     tell(&t, Heard::Partial, near);
                 }
                 t.sound = sound;
@@ -1066,7 +1103,7 @@ fn listen(model: &Recognizer, inbox: &Receiver<Command>, source: &Source, line: 
                     (t.sentence, more, looks) = (s, true, LOOKS);
                 }
             }
-            if t.is_real(&ear, usual) {
+            if t.is_real(&ear, usual, true) {
                 if more {
                     tell(&t, Heard::Partial, near);
                 }
@@ -1086,10 +1123,13 @@ fn listen(model: &Recognizer, inbox: &Receiver<Command>, source: &Source, line: 
             }
         } else if quiet >= end_after(t.sentence.text()) || t.age > LONGEST {
             // Neither a noise nor a row of them is a sentence.
-            let (real, slow) = (t.is_real(&ear, usual), pace.one());
+            let real = t.is_real(&ear, usual, true);
+            let slow = !real || pace.one();
             if real && slow {
                 tell(&t, Heard::Final, near);
-                (usual, vain) = (Some(t.loudest), 0);
+                // Autumn's own voice says nothing about how loud the user is.
+                usual = if t.told.get() && !t.mixed { Some(t.loudest) } else { usual };
+                vain = 0;
             } else {
                 vain += 1;
                 usual = usual.map(|u| u - FARTHER);
@@ -1178,20 +1218,20 @@ mod tests {
     #[test]
     fn waits_longer_for_unfinished_sentences() {
         for t in ["Open", "Run", "Open YouTube and", "Actually,", "Go to the", "Open the paint and.", "Draw", "Open Paint,", "Can you", "Close", "Click on", "Turn on", "No, make", "Play it till", "Open up.",
-            "What did you", "What did you.", "open up a", "I want you to one of", "and the", "Ten make", "Yeah, come", "Oh, there is a", "To me", "Now", "On the upper", "Set a timer for ten",
+            "What did you", "What did you.", "open up a", "I want you to one of", "and the", "Ten make", "Yeah, come", "Oh, there is a", "To me", "Now", "On the upper", "Set a timer for ten", "On the left hand side", "On the right", "Open Chrome N", "And ten",
         ] {
             assert_eq!(end_after(t), LONG_END, "{t}");
         }
         for t in [
-            "Stop", "What is this?", "Yes, open.", "Open up the paint and draw a hut", "Can you draw a hut please", "Close the window", "Close this tab",
-            "Write hello", "Click run", "Click on search", "Tell me what this is", "Turn the light on", "No, no", "Wait", "Could you please place this", "Thank you", "How are you", "What about you?", "I love you", "Set a timer for ten minutes", "Read it to me", "What time is it now", "Stop now",
+            "Open YouTube", "Open Facebook and go to YouTube", "Stop", "What is this?", "Yes, open.", "Open up the paint and draw a hut", "Can you draw a hut please", "Close the window", "Close this tab",
+            "Look for the letter N", "Put it on the left hand side", "Write hello", "Click run", "Click on search", "Tell me what this is", "Turn the light on", "No, no", "Wait", "Could you please place this", "Thank you", "How are you", "What about you?", "I love you", "Set a timer for ten minutes", "Read it to me", "What time is it now", "Stop now",
         ] {
             assert_eq!(end_after(t), END, "{t}");
         }
-        for t in ["Scroll down", "Scroll down please", "Go to the next tab", "Zoom in", "Volume up", "Mute", "Pause the video", "Minimize the window", "Set the volume to 30 percent", "Clear the screen"] {
+        for t in ["Scroll down", "Scroll down please", "Press control N", "Go to the next tab", "Zoom in", "Volume up", "Mute", "Pause the video", "Minimize the window", "Set the volume to 30 percent", "Clear the screen"] {
             assert_eq!(end_after(t), QUICK_END, "{t}");
         }
-        for t in ["Open YouTube", "Play the next one", "Close this tab and open Gmail", "Open Facebook and go to YouTube", "Play Yellow on YouTube", "Scroll down a little and click the third video"] {
+        for t in ["Play the next one", "Close this tab and open Gmail", "Open Gmail and turn the volume up", "Play Yellow on YouTube", "Scroll down a little and click the third video"] {
             assert_eq!(end_after(t), WHOLE_END, "{t}");
         }
         for t in ["Search for flights", "Open YouTube and search for cats", "Open YouTube and tell me a joke", "Type hello"] {
@@ -1204,9 +1244,41 @@ mod tests {
         for t in ["What did you", "Open up the", "and the", "I want you to one of", "To me"] {
             assert!(breaks_off(t), "{t}");
         }
-        for t in ["Go on", "Carry on", "Close", "Thank you", "Could you please place this", "Open Paint", ""] {
+        for t in ["Go on", "Carry on", "Close", "Thank you", "Could you please place this", "Open Paint", "", "How old are you?", "Hello, how are you", "Where are you?", "Do the same", "Draw whatever you want", "Do it as fast as you can", "Give me some"] {
             assert!(!breaks_off(t), "{t}");
         }
+        assert!(unfinished("Draw what you want") && !unfinished("Hey Autumn, how are you") && !unfinished("How old are you?") && !unfinished("Do the same"));
+    }
+
+    #[test]
+    fn whole_sentences_of_other_languages_do_not_break_off() {
+        for (t, off, whole) in [
+            (Tongue::Hindi, "तुम ओपन कर सकती", "गाना बजाओ मेरे लिए"),
+            (Tongue::Punjabi, "ਤੂੰ ਖੋਲ੍ਹ ਸਕਦੀ", "ਬੰਦ ਕਰੋ ਹੁਣ"),
+            (Tongue::Spanish, "Abre el", "Dime qué puedes hacer"),
+            (Tongue::Spanish, "Busca vuelos a", "Si."),
+            (Tongue::French, "Ouvre la", "Monte le son un peu plus"),
+        ] {
+            assert_eq!(ends_openly(t, off), Some(true), "{off}");
+            assert_eq!(ends_openly(t, whole), Some(false), "it is only worth waiting: {whole}");
+        }
+    }
+
+    #[test]
+    fn soft_orders_are_not_taken_for_scraps() {
+        for t in ["Close Brave", "Open Instagram", "Scroll down", "Mute", "Undo", "Stop", "Hey Autumn"] {
+            assert!(is_clear(t, true), "{t}");
+            assert_eq!(is_clear(t, false), ["Stop", "Hey Autumn"].contains(&t), "{t} may go on");
+        }
+        for t in ["Yeah", "To me", "Ten make", "Of course", "Really good", "Autumn leaves"] {
+            assert!(!is_clear(t, true), "{t}");
+        }
+    }
+
+    #[test]
+    fn soft_words_may_answer_only_a_question() {
+        assert!(has_asked(3.0, Some("Shall I save it? ")));
+        assert!(!has_asked(3.0, Some("Done.")) && !has_asked(3.0, None) && !has_asked(60.0, Some("Shall I save it?")) && !has_asked(f32::MAX, Some("Really?")));
     }
 
     #[test]

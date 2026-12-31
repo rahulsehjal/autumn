@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://autumnbot.site"><img src="docs/screenshots/hero.png" alt="Autumn, an AI voice assistant, plays a video on a Windows desktop after being asked by voice" width="880"></a>
+  <a href="../../releases/latest"><img src="docs/screenshots/hero.png" alt="Autumn, an AI voice assistant, plays a video on a Windows desktop after being asked by voice" width="880"></a>
 </p>
 
 <h1 align="center">Autumn: AI voice assistant for Windows</h1>
@@ -27,7 +27,7 @@
 
 ---
 
-A small **A** sits on your screen and listens. Just speak:
+Autumn is voice control for Windows with an AI behind it, a computer use agent that you talk to. A small **A** sits on your screen and listens. Just speak:
 
 > "Open Chrome and play lofi music on YouTube."
 >
@@ -39,7 +39,7 @@ A small **A** sits on your screen and listens. Just speak:
 >
 > "Show me where the export button is."
 
-**She starts before you finish.** Chrome opens as soon as you have said "open Chrome", while you go on with your sentence. The most common orders need no AI at all.
+**She starts before you finish.** Chrome opens as soon as you have said "open Chrome", while you go on with your sentence. Searches, scrolling and the volume need not wait either. Clicking, writing, closing and sending always wait until you have finished. The most common orders need no AI at all.
 
 **She has a pointer of her own**, so yours stays with you. "Stop" always stops her, and "no, make it blue" corrects her while she works.
 
@@ -60,7 +60,7 @@ A small **A** sits on your screen and listens. Just speak:
 
 ## Install
 
-**You need** Windows 11 (64 bits), a microphone, and about 1 GB of space for English. Windows 10 may work, but nobody has tried it yet.
+**You need** Windows 11 (64 bits), a microphone, and about 1.5 GB of free space for English (about 1 GB of it is downloaded). Windows 10 may work, but nobody has tried it yet.
 
 1. Get the zip from [Releases](../../releases/latest) and unpack all of it.
 2. Open `autumn.exe`. A few steps lead you through the rest, and she asks before she downloads her voice and her ears.
@@ -86,7 +86,7 @@ You choose, and you can change it at any time, even in the middle of a request.
 |---|---|---|
 | **Continue with ChatGPT** | ChatGPT Plus or Pro, and no key | nothing more. The limits of your plan count |
 | **ChatGPT, Claude, Gemini, Grok, DeepSeek, Mistral, Groq, OpenRouter** | a key of that company | what the company takes for each request |
-| **A model on your PC** (llama.cpp, Ollama, LM Studio) | a good graphics card to be quick | nothing, and what you say stays with you |
+| **A model on your PC** (llama.cpp, Ollama, LM Studio) | a good graphics card to be quick | nothing, and what you say stays with you, except for what is looked up on the web |
 | **Another server** that speaks like OpenAI's | its address | |
 
 Autumn finds what you mean on the screen, checks every step and does not believe an AI that only says it is done. So small models get far with her as well.
@@ -101,7 +101,7 @@ Or no voice at all: she can answer in text only, and **Ctrl+Shift+Space** lets y
 
 ## Looking for a Skydive alternative?
 
-Skydive is OpenAI's way to control a computer by voice, for people with one of its larger plans. Autumn is an independent take on the same idea, made for Windows from the first day:
+Skydive is OpenAI's way to control a computer by voice, in the ChatGPT desktop app for Mac and Windows, for people with one of its larger plans. Autumn is an independent take on the same idea, for Windows 11. This is what you get with her:
 
 - **Any AI.** ChatGPT Plus or Pro, a key of eight companies, or a model on your own PC with Ollama, LM Studio or llama.cpp.
 - **Free.** The app costs nothing. You only pay your AI company, if you use one.
@@ -114,7 +114,7 @@ Skydive is OpenAI's way to control a computer by voice, for people with one of i
 - She asks before she deletes, sends, buys, installs or runs a command. Only a click says yes, never a voice in the room.
 - She never types into password boxes.
 - Your voice is turned into words on your PC. The sound is never saved and never sent.
-- What you ask, and what is in the window in front, goes to the AI that you chose, and to nobody else. With a model on your PC it stays there.
+- What you ask, and what is in the window in front, goes only to the AI that you chose. With a model on your PC it stays there. What she searches or opens on the web goes to that website.
 - No account with us, no server, no statistics. Your keys are kept by Windows.
 
 The microphone is open while she runs. "Stop listening" closes it. All of it is in the [privacy policy](PRIVACY.md).

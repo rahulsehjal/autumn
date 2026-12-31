@@ -1,7 +1,8 @@
 //! What was done while the user was still speaking, and what is left of a step
 //! once more words have changed it. Nothing is done twice, and nothing is left out.
 use crate::apps::{self, App};
-use crate::local::{self, At, Instant, Page, What};
+use crate::local::{self, At, Instant, Page, Ripe, What};
+use crate::sites;
 use crate::tongue::{self, Tongue};
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -15,14 +16,27 @@ pub fn allow(yes: bool) {
 /// True if every word of a request is understood and nothing in it is open, so
 /// nobody has to wait long for more.
 pub fn is_complete(request: &str) -> bool {
-    let known = in_english(tongue::current(), request);
+    let known = in_english(tongue::current(), request, true);
     ON.load(Ordering::Relaxed) && local::is_whole(known.as_deref().unwrap_or(request), &apps::known())
+}
+
+/// In these languages, "not" may come after the verb: "क्रोम खोलो मत".
+fn not_comes_last(t: Tongue) -> bool {
+    matches!(t, Tongue::Hindi | Tongue::Punjabi)
+}
+
+/// True if this is a single order that became an English one, and the next word may
+/// still take it back.
+pub fn may_be_taken_back(text: &str) -> bool {
+    let said = tongue::as_said(text);
+    not_comes_last(tongue::current()) && said != text && !said.is_ascii()
 }
 
 /// "क्रोम खोलो और ...": the orders at the beginning of a sentence in
 /// another language, in English, if she knows them. The rest stays as it was said.
-/// None if the first of them is not known.
-pub fn in_english(t: Tongue, text: &str) -> Option<String> {
+/// None if the first of them is not known. The last one counts only if the words have
+/// `ended`, or if nothing can take it back.
+pub fn in_english(t: Tongue, text: &str, ended: bool) -> Option<String> {
     let joints: &[&str] = match t {
         Tongue::English => return None,
         Tongue::Hindi => &["और", "फिर"],
@@ -32,7 +46,9 @@ pub fn in_english(t: Tongue, text: &str) -> Option<String> {
     };
     let words: Vec<&str> = text.split_whitespace().collect();
     let is_joint = |i: usize| joints.contains(&words[i].to_lowercase().trim_matches(','));
-    let (mut out, mut from) = (Vec::new(), 0);
+    // "और यूट्यूब खोलो" goes on after a pause.
+    let (mut out, mut from) = (Vec::new(), (0..words.len()).find(|&i| !is_joint(i)).unwrap_or(0));
+    let open = !ended && not_comes_last(t);
     while from < words.len() {
         // The shortest part that is an order: what is searched can have an "and" in it.
         let ends = (from + 1..=words.len()).filter(|&i| i == words.len() || is_joint(i) || words[i - 1].ends_with([',', '\u{964}']));
@@ -41,7 +57,7 @@ pub fn in_english(t: Tongue, text: &str) -> Option<String> {
             let part = part.trim_end_matches([',', '\u{964}']);
             Some((tongue::heard(t, part), i)).filter(|(e, _)| e != part)
         }).next();
-        let Some((english, end)) = order else { break };
+        let Some((english, end)) = order.filter(|(_, i)| !open || *i < words.len()) else { break };
         out.push(english);
         from = (end..words.len()).find(|&i| !is_joint(i)).unwrap_or(words.len());
     }
@@ -116,6 +132,24 @@ impl Early {
         steps.iter().enumerate().find_map(|(i, s)| Some((i, self.left(i, s)?)))
     }
 
+    /// "On this page" and "in a new tab" can still follow a pause, and then the page in
+    /// front has to stay. So a search gets a tab of its own, unless there is only a list
+    /// of results, and any other page waits. `front` is the title of what a browser
+    /// shows there.
+    pub fn keep_page(&self, plan: &local::Plan, steps: &mut Vec<Instant>, front: Option<&str>) {
+        let Some(i) = steps.iter().position(|s| matches!(s, Instant::Page(_))).filter(|i| self.at(*i).is_none()) else { return };
+        let Instant::Page(p) = &mut steps[i] else { return };
+        // "Go to YouTube and search ..." has said already that it is to go.
+        let certain = plan.ripe.get(i) == Some(&Ripe::Now) || plan.base.get(i).is_some_and(Option::is_some);
+        if p.at != At::Here || certain || front.is_none_or(may_go) {
+            return;
+        }
+        match p.what {
+            What::Search(..) => p.at = At::Tab,
+            _ => steps.truncate(i),
+        }
+    }
+
     /// What is still to be done for step `i` of the plan, if anything.
     pub fn left(&self, i: usize, step: &Instant) -> Option<Instant> {
         let Some(d) = self.0.get(i) else { return Some(step.clone()) };
@@ -147,6 +181,12 @@ impl Early {
             (a, b) => (a.to_string() != b.to_string()).then(|| step.clone()),
         }
     }
+}
+
+/// True if this page can be replaced without a question: an empty one, or one where
+/// people only look for something.
+fn may_go(title: &str) -> bool {
+    local::is_blank(title) || sites::in_front(title).is_some_and(|s| s.takes_searches() || s.name() == sites::GOOGLE.name())
 }
 
 fn app(step: &Instant) -> Option<&App> {
@@ -260,24 +300,44 @@ mod tests {
     #[test]
     fn a_complete_request_is_known() {
         let apps = apps::pretend(APPS);
-        for s in ["Open Chrome", "Open Paint", "Open Chrome and play a song by Drake on YouTube", "Turn the volume up and open Spotify", "Go to YouTube, search for lofi and play the first one", "Close this tab and open Gmail"] {
+        for s in ["Open Chrome and play a song by Drake on YouTube", "Open Spotify and turn the volume up", "Go to YouTube, search for lofi and play the first one", "Close this tab and open Gmail"] {
             assert!(local::is_whole(s, &apps), "{s}");
         }
-        // More of the text may come, or it closes something, or it is not for her alone.
-        for s in ["", "Open", "Open settings", "Search for cheap flights", "Open Chrome and tell me a joke", "Type hello", "Close Chrome", "Close this tab", "Open two tabs", "Search YouTube", "Open Chrome, no, Edge", "Play some music by Drake", "What is Chrome"] {
+        // More of the text may come, or it closes something, or it is not for her alone. Or
+        // all of it was done at the first pause.
+        for s in ["", "Open", "Open Chrome", "Turn the volume up and open Spotify", "Open settings", "Search for cheap flights", "Open Chrome and tell me a joke", "Type hello", "Close Chrome", "Close this tab", "Open two tabs", "Search YouTube", "Open Chrome, no, Edge", "Play some music by Drake", "What is Chrome"] {
             assert!(!local::is_whole(s, &apps), "{s}");
         }
     }
 
     #[test]
     fn orders_in_another_language_are_known_one_by_one() {
-        let hindi = |s: &str| in_english(Tongue::Hindi, s);
+        let hindi = |s: &str| in_english(Tongue::Hindi, s, true);
         assert_eq!(hindi("क्रोम खोलो और यूट्यूब पर पंजाबी गाने चलाओ").as_deref(), Some("open Chrome. play पंजाबी गाने on YouTube"));
         assert_eq!(hindi("कैलकुलेटर खोलो और फिर पेंट खोलो").as_deref(), Some("open Calculator. open Paint"));
         assert_eq!(hindi("नोटपैड खोलो और एक कविता लिखो").as_deref(), Some("open Notepad. एक कविता लिखो"));
-        assert_eq!((hindi("क्रोम मत खोलो और यूट्यूब खोलो"), hindi("एक कविता लिखो"), in_english(Tongue::English, "Open Chrome and Paint")), (None, None, None));
+        assert_eq!((hindi("क्रोम मत खोलो और यूट्यूब खोलो"), hindi("एक कविता लिखो"), in_english(Tongue::English, "Open Chrome and Paint", true)), (None, None, None));
+        // What comes after a pause, as a sentence of its own
+        assert_eq!((hindi("और यूट्यूब खोलो").as_deref(), hindi("और"), in_english(Tongue::Spanish, "y abre Chrome", true).as_deref()), (Some("open YouTube"), None, Some("open Chrome")));
         let p = local::plan(&hindi("क्रोम खोलो और यूट्यूब पर पंजाबी").unwrap(), &apps::pretend(APPS));
         assert_eq!((p.early(false).len(), p.rest.as_str()), (1, "यूट्यूब पर पंजाबी"));
+    }
+
+    #[test]
+    fn not_can_come_after_the_verb() {
+        let so_far = |t: Tongue, s: &str| in_english(t, s, false);
+        assert_eq!((so_far(Tongue::Hindi, "क्रोम खोलो"), so_far(Tongue::Hindi, "क्रोम खोलो मत"), so_far(Tongue::Punjabi, "ਕਰੋਮ ਖੋਲੋ")), (None, None, None));
+        assert_eq!(so_far(Tongue::Hindi, "क्रोम खोलो और").as_deref(), Some("open Chrome"));
+        assert_eq!(so_far(Tongue::Hindi, "क्रोम खोलो और पेंट खोलो").as_deref(), Some("open Chrome. पेंट खोलो"));
+        assert_eq!(so_far(Tongue::Spanish, "abre Chrome").as_deref(), Some("open Chrome"));
+        // Alone, it arrives in English.
+        let _alone = crate::person::ALONE.lock().unwrap_or_else(|e| e.into_inner());
+        for (t, said, waits) in [(Tongue::Hindi, "क्रोम खोलो", true), (Tongue::Hindi, "Open Chrome", false), (Tongue::Hindi, "क्रोम खोलो और पेंट", false), (Tongue::Spanish, "abre Chrome", false)] {
+            tongue::choose(t);
+            let got = may_be_taken_back(&tongue::hear(said));
+            tongue::choose(Tongue::English);
+            assert_eq!(got, waits, "{said}");
+        }
     }
 
     #[test]
@@ -297,7 +357,7 @@ mod tests {
     #[test]
     fn a_pause_is_not_enough_for_everything() {
         check(&[
-            ("Mute | the microphone", "> Mute the microphone"), ("Scroll | up", "end: scroll up 5"), ("Scroll down | a lot", "end: scroll down 15"), ("Turn the volume up | to 50", "end: set the volume to 50 percent"),
+            ("Mute | the microphone", "> Mute the microphone"), ("Mute, the microphone", "> Mute, the microphone"), ("Play,", "end: play"), ("Scroll | up", "end: scroll up 5"), ("Scroll down | a lot", "end: scroll down 15"), ("Turn the volume up | to 50", "end: set the volume to 50 percent"),
             ("Turn the volume up | a little", "end: turn the volume up by 5"), ("Minimize | all windows", "end: press win+d"), ("Pause | listening", "> Pause listening"), ("Play the first | video", "end: on the screen: Play the first video"),
             ("Search YouTube | for cats", "end: search YouTube for \"cats\""), ("Open two tabs | of YouTube |", "|: open https://www.youtube.com in a new tab; |: open https://www.youtube.com in a new tab"),
         ]);
@@ -435,6 +495,26 @@ mod tests {
         ];
         let wrong: Vec<String> = all.iter().flat_map(|s| differences(s, &apps)).collect();
         assert!(wrong.is_empty(), "{}:\n{}", wrong.len(), wrong.join("\n"));
+    }
+
+    #[test]
+    fn a_pause_does_not_cost_the_page_in_front() {
+        let apps = apps::pretend(APPS);
+        let ready = |s: &str, front: &str| {
+            let (words, pause) = s.strip_suffix(" |").map_or((s, false), |w| (w, true));
+            let p = local::plan(words, &apps);
+            let mut steps = p.early(pause);
+            Early::default().keep_page(&p, &mut steps, Some(front));
+            steps.iter().map(Instant::to_string).collect::<Vec<_>>().join("; ")
+        };
+        for page in ["Application form - Google Chrome", "Inbox (3) - Gmail - Google Chrome"] {
+            assert_eq!(ready("Search for invoices |", page), "search for \"invoices\" in a new tab");
+            assert_eq!((ready("Go to YouTube |", page), ready("Go to YouTube and search for cats", page)), (String::new(), "open https://www.youtube.com".into()));
+            assert_eq!(ready("Search for cats on YouTube and play the first one", page), "search YouTube for \"cats\"");
+        }
+        for page in ["New Tab - Google Chrome", "cheap flights - Google Search - Google Chrome", "lofi - YouTube - Brave"] {
+            assert_eq!((ready("Search for invoices |", page), ready("Go to YouTube |", page)), ("search for \"invoices\"".into(), "open https://www.youtube.com".into()));
+        }
     }
 
     #[test]

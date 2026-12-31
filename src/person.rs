@@ -14,8 +14,9 @@ pub enum Person {
     Jarvis,
 }
 
-/// What the man is called. "Jarvis" is understood as well, because many people
-/// call every assistant that, and he is still called so in the settings file.
+/// What the man is called. Whoever builds her may write "Jarvis" here. That name is
+/// understood in any case, because many people call every assistant that, and he is
+/// still called so in the settings file.
 pub const MAN: &str = "Henry";
 
 /// True for his name in small letters.
@@ -437,7 +438,7 @@ mod tests {
         for (t, o) in [("Hey Jarvis, open Paint", Some("Hey Autumn, open Paint")), ("Jarvis, stop.", Some("Autumn, stop.")), ("Jarvis", Some("Autumn")), ("Hey Jarvi, open Paint", Some("Hey Autumn, open Paint")), ("Jared is here", None), ("Open the Java folder", None), ("Open Paint, Jarvis", Some("Open Paint, Autumn")), ("Open Paint", None), ("Who is Jarvis?", None), ("Room service is great", None), ("Autumn, switch to Jarvis", None), ("Hey Autumn, search for Jarvis on YouTube", None), ("Become Jarvis", None), ("Call Jarvis", None), ("Open the project Jarvis", None), ("Thank you Jarvis", Some("Thank you Autumn")), ("Okay, service manual please", None), ("Stop Jarvis", Some("Stop Autumn"))] {
             assert_eq!(by_her_name(t).as_deref(), o, "{t}");
         }
-        // Each edition of the program has one name for him.
+        // This holds for either of his names.
         let [his, other] = if MAN == "Henry" { ["Henry", "service"] } else { ["Jarvis", "hungry"] };
         let alike = if MAN == "Henry" { "Hungry" } else { "service" };
         for (t, o) in [("Hey {}, open Paint", Some("Hey Autumn, open Paint")), ("{}, stop.", Some("Autumn, stop.")), ("{}", Some("Autumn")), ("Open Paint, {}", Some("Open Paint, Autumn")), ("Thank you {}", Some("Thank you Autumn")), ("Who is {}?", None), ("Call {}", None), ("Send a message to {}", None), ("Search for {} Cavill", None), ("Open the chat with {}", None), ("Become {}", None)] {

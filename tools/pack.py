@@ -43,6 +43,11 @@ if missing := [str(p) for _, p in files if not p.is_file()]:
     if not draft or not (built / "autumn.exe").is_file():
         sys.exit(say)
     print(say)
+if other := [d for d, sha in DLLS.items() if (built / d).is_file() and hashlib.sha256((built / d).read_bytes()).hexdigest() != sha]:
+    say = "not as sherpa-onnx has published them: " + ", ".join(other)
+    if not draft:
+        sys.exit(say)
+    print(say)
 if str(Path.home()).encode() in (built / "autumn.exe").read_bytes():
     say = f"{Path.home()} stands in autumn.exe. Please build it with --build."
     if not draft:

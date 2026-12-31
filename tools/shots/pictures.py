@@ -67,7 +67,7 @@ def all(new):
     out.append(p)
 
     # 2 ---- She does not wait for the end of the sentence.
-    p = new("early", "NO WAITING", "Clock", "You\u2019re still talking.", "She\u2019s already on it.", "Each step begins as soon as you have said it, while you go on with your sentence.",
+    p = new("early", "NO WAITING", "Clock", "You\u2019re still talking.", "She\u2019s already on it.", "She opens and searches as soon as it is clear what you mean, while you go on with your sentence.",
         "#dde3cd", "#c6cfa9", "#f2f5e9", "#dfe6cd", "#6d862c", "#7c9a2a")
     say = p.piece("say-early", middle=WIDE / 2, y=40)
     w, h, y = 880, 372, 226

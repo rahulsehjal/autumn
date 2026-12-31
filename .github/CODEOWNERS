@@ -1,4 +1,2 @@
-# Every change needs the approval of this person. Replace OWNER with the GitHub
-# login of Rahul Sehjal (tools/export.py --login does it), and switch on "Require
-# review from Code Owners" in the rules for the branch main.
+# GitHub asks this person about every change that somebody proposes.
 * @rahulsehjal

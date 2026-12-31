@@ -1,8 +1,8 @@
 # Privacy policy
 
-For Autumn, the voice assistant for Windows by Rahul Sehjal. Last changed on 30 December 2026, for version 1.5.
+For Autumn, the voice assistant for Windows by Rahul Sehjal. Last changed on 31 December 2026, for version 1.5.
 
-**In short:** Autumn has no server and no account of her own, shows no advertisements and counts nothing. We, who make her, get nothing from you. Your voice is turned into words on your PC. What you ask goes to the AI that **you** choose, or to nobody if that AI runs on your PC.
+**In short:** Autumn has no server and no account of her own, shows no advertisements and counts nothing. We, who make her, get nothing from you. Your voice is turned into words on your PC. What you ask goes to the AI that **you** choose, or stays on your PC if that AI runs there. Only what is searched or opened on the web goes to that website.
 
 ## The microphone
 
@@ -16,8 +16,9 @@ Autumn sends it straight from your PC to that company, over an encrypted connect
 
 | What | When |
 |---|---|
-| Your request, the date and time, the last requests in short, running timers | With what you ask. If "Think while you are still speaking" is on, already at a short pause in your sentence, even if you then say something else |
+| Your request, the date and time, the last requests in short, running timers | With what you ask. If **Think ahead** is on (Settings, **General**; it is on at first), already at a short pause in your sentence, even if you then say something else |
 | The names of open windows, and the names, texts and field contents that are visible in the window in front | The same |
+| That you have spoken, if you did not type. For a name that she may have misheard, up to two names of your programs, windows or well-known websites that sound like it. If the AI wants to open a program that is not there, up to eight installed ones with a similar name | With your request, or while she works on it |
 | What she has noted about you | At the start of a conversation |
 | A picture of the window in front | If the AI needs one, or if the window says nothing about itself. A picture on the page in Paint always goes along |
 | A picture of all screens | Only if you ask about your screens |
@@ -25,6 +26,7 @@ Autumn sends it straight from your PC to that company, over an encrypted connect
 | Your key, or the proof that you are signed in | With every request, and only to the company that it belongs to |
 
 - What is in a password box is never read. Most keys of AI companies and of websites for programmers are recognised, and taken out of the text of a window or page before it is sent. Other secrets are not recognised, and in a picture nothing can be taken out. So close such a window before you ask her something.
+- The names of your programs and open windows also help her to hear better in English. That happens on your PC. The list of your programs is never sent as a whole.
 - **Clear orders** such as "open Chrome" or "scroll down" are done without any AI, and send nothing to one.
 - **With a model on your PC** (This computer, Ollama, LM Studio) nothing of this leaves it. The exceptions are models of Ollama whose name ends in "cloud", and what is looked up on the web.
 - What a company does with it, and how long it keeps it, is in its own privacy policy: [OpenAI](https://openai.com/policies/privacy-policy/), [Anthropic](https://www.anthropic.com/legal/privacy), [Google](https://policies.google.com/privacy), [xAI](https://x.ai/legal/privacy-policy), [OpenRouter](https://openrouter.ai/privacy), [DeepSeek](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html), [Mistral](https://legal.mistral.ai/terms/privacy-policy), [Groq](https://groq.com/privacy-policy). Google may use what it gets with a free key to improve its products. Autumn asks OpenAI and Google not to store her requests for later use. Whether they follow that is up to them.
@@ -37,7 +39,7 @@ The pass, the address and a random number for this PC lie in the file `chatgpt.b
 
 ## What else goes to the internet
 
-- **Searching.** Some models search the web themselves, at their company. For the others, Autumn opens your question as a Google search in your browser and reads the results. Google and the pages that are opened then see what they see whenever you use your browser.
+- **Searching.** Some models search the web themselves, at their company. For the others, Autumn opens your question as a Google search in your browser and reads the results. If you say "search for ..." or "play ... on YouTube", she opens that search in your browser without any AI. If **Think ahead** is on, she does it as soon as it is clear what you mean, even before your sentence is over. Google, YouTube and the pages that are opened then see what they see whenever you use your browser.
 - **Pages and apps** that you ask her to open.
 - **Speech files and voices**, once, from [Hugging Face](https://huggingface.co/privacy), after you have clicked on a download. Hugging Face sees your internet address, as every website does.
 - **The lists of models**, from the company that you look at in the settings.

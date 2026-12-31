@@ -25,7 +25,7 @@ cargo build --release
 
 - The first build downloads the crates, and the speech engine (9 MB) from the [releases of sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.4). To build without the internet, put `sherpa-onnx-v2.0.4-win-x64-shared-MT-Release-lib.tar.bz2` from there into a folder, and set `SHERPA_ONNX_ARCHIVE_DIR` to the full path of that folder.
 - Four `.dll` files are put next to `autumn.exe`. She needs them.
-- `python tools/pack.py --build` makes the zip of a release.
+- `python tools/pack.py --build` makes the zip of a release. Before that, save [the licences inside ONNX Runtime](https://raw.githubusercontent.com/microsoft/onnxruntime/v1.28.2/ThirdPartyNotices.txt) as `licences/onnxruntime-ThirdPartyNotices.txt`.
 - An Autumn that you have built uses the same folder, `%USERPROFILE%\.wingman`, as one that you have downloaded.
 
 ## Testing

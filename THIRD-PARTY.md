@@ -14,6 +14,7 @@ Autumn herself is under the [MIT License](LICENSE). She stands on the work of ma
 | ↳ a small [model](https://huggingface.co/PeterReid/graphemes_to_phonemes_en_us) by Peter Reid for unknown words | Apache 2.0 | [NOTICE](vendor/loqui-g2p/NOTICE) |
 | [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), the letters | SIL Open Font License 1.1 | [OFL](assets/PlusJakartaSans-OFL.txt) |
 | [Reicon](https://reicon.dev), the icons | MIT, © 2025 REICON | [LICENSE](assets/Reicon-LICENSE.txt) |
+| The few spoken words in `src/primers`, made with the voices of [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). Nobody was recorded for them | Apache 2.0 | [licences/Apache-2.0.txt](licences/Apache-2.0.txt) |
 
 ## Beside the program
 
@@ -52,4 +53,4 @@ Autumn can start [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT) and us
 
 ## Names
 
-ChatGPT and OpenAI, Claude and Anthropic, Gemini and Google, Grok, Windows and Microsoft, NVIDIA and all others belong to their owners. They are named only to say what Autumn works with.
+ChatGPT and OpenAI, Claude and Anthropic, Gemini and Google, Grok, Windows and Microsoft, NVIDIA and all others belong to their owners, and so do their signs. They are named and shown only to say what Autumn works with.

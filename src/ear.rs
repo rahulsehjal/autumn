@@ -14,7 +14,7 @@ const LOUD: f32 = 0.35;
 /// With less than this between them, other people or machines are heard as well.
 /// Then speech begins higher, and the mean loudness tells when it is over: so much
 /// softer than just before. Each block counts for a fifth in that mean.
-const NOISY: f32 = 38.0;
+const NOISY: f32 = 28.0;
 const NOISY_LOUD: f32 = 0.5;
 const DOWN: f32 = 8.0;
 const MEAN: f32 = 0.2;

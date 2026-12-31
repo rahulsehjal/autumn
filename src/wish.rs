@@ -636,7 +636,7 @@ pub fn effort(mind: &Mind, how: &str) -> Option<String> {
     Some(all[at].clone())
 }
 
-/// "Claude Sonnet through your own plan, with low effort"
+/// "GPT-6.2 Sol from OpenAI on your ChatGPT plan, with low effort"
 pub fn who(mind: &Mind) -> String {
     let name = mind.title();
     let whole = match mind.company {
@@ -707,7 +707,7 @@ mod tests {
         for s in ["Call Henry", "Send Henry a message", "Search for Henry Cavill", "Who is Henry?", "Open the chat with Henry", "Write to Henry", "Henry is late again"] {
             assert_eq!(heard(s), None, "{s}");
         }
-        for s in ["Can you switch back to Java?", "I want you to switch to JavaS", "Switch to Jervis", "Okay, go back to Jarvi please", "back to Jarvis"] {
+        for s in ["Can you switch back to Java?", "Please switch to JavaS", "Switch to Jervis", "Okay, go back to Jarvi please", "back to Jarvis"] {
             assert_eq!(heard(s), Some(p(Person::Jarvis)), "{s}");
         }
         person::choose(Person::Jarvis);
