@@ -4,22 +4,22 @@ Everything that she can do, in plain words. Is it your first time? The [front pa
 
 ## Everyday use
 
-![Her own pointer](screenshots/pointer.png)
+![The pointer of Autumn](screenshots/pointer.png)
 
-Open `autumn.exe`. The first time, a few steps lead you through who thinks for her, her voice, and what she hears and does. The microphone stays closed until you have clicked on start. Then a small capsule with an **A** in it appears. When you speak, it grows and shows your words. From then on:
+Open `autumn.exe`. The first time, a few steps help you choose the AI and the voice, and tell you what she hears and does. The microphone stays closed until you have clicked on start. Then a small capsule with an **A** in it appears. When you speak, it grows and shows your words. From then on:
 
 - **Just speak**, as often as you like and after any break: "open up Paint and draw a hut", "now make the roof red", "play the second video in a new tab", "what's the weather in Berlin?", "set a timer for ten minutes", "close this window". She keeps listening until you quit. She understands the language that you have chosen under **Voice**; typed requests can be in any language that your AI knows.
-- **"Hey Autumn"** always reaches her. You need the name when nobody has spoken to her for ten minutes and your sentence is not a clear order like "open Chrome", when other people are talking, and during calls, films and music. If she ignores something that sounded like an order, she writes once in a while that the name is missing.
-- **"Stop"**, the **Esc** key (of any keyboard, also the one on the screen) or the round button in the capsule end whatever she is doing. "Never mind" and "no" work as well. Correct her at any time, even while she works: "no, make it blue".
-- **"Wait"** makes her hold still in the middle of a task, for as long as you like. **"Go on"** lets her continue.
-- **Voice, text or both.** Rest the mouse on the A, and four buttons appear: the microphone, her voice, her written answers, and the settings. A small label says what each of them does. Or say "answer in text only", "voice only", "voice and text". Questions, approvals, links and errors are always written as well, because they are easy to miss.
+- **"Hey Autumn"** always works. You need the name when nobody has spoken to Autumn for ten minutes and your sentence is not a clear order like "open Chrome", when other people are talking, and during calls, films and music. If she ignores something that sounded like an order, she writes once in a while that the name is missing.
+- **"Stop"**, the **Esc** key (of any keyboard, also the one on the screen) or the round button in the capsule end whatever she is doing. "Never mind" and "no" work as well. You can correct Autumn at any time, even in the middle of a task: "no, make it blue".
+- **"Wait"** pauses in the middle of a task, for as long as you like. **"Go on"** continues it.
+- **Voice, text or both.** Rest the mouse on the A, and four buttons appear: the microphone, the voice, the written answers, and the settings. A small label says what each of them does. Or say "answer in text only", "voice only", "voice and text". Questions, approvals, links and errors are always written as well, because they are easy to miss.
 - **She writes on your screen.** "Write thank you on my screen", "show me where the export button is", "make a checklist for the trip". The ✕ next to it, or "clear the screen", takes it away.
-- **Timers and reminders** ("remind me at five to call Sam") ring again every 30 seconds, up to ten times, until you say something to her or use the mouse or the keyboard. They cannot ring while the PC sleeps or she is not running; then she tells you as soon as she is back.
-- **"Go to sleep"** makes her ignore everything but her name. **"Stop listening"** turns the microphone off. **"Be quiet"** ends what she is saying.
+- **Timers and reminders** ("remind me at five to call Sam") ring again every 30 seconds, up to ten times, until you say something to Autumn or use the mouse or the keyboard. They cannot ring while the PC sleeps or she is not running; then she tells you as soon as she is back.
+- After **"Go to sleep"** she only listens for the name. **"Stop listening"** turns the microphone off. **"Be quiet"** ends what she is saying.
 - She has **her own pointer**, the A itself. It slips out of the capsule when she works, glows a little, and flies home afterwards. Your own pointer stays with you: she borrows it for a fraction of a second per click and puts it back. Only while she draws in Paint is it hers for a few seconds.
 - **Your hand always comes first.** Move the mouse while she draws, and she lets go of the pen, shows "After you", waits until you are done and draws that line once more. If you have taken another colour or tool meanwhile, she takes hers again; if you have moved or scrolled the page, she stops. In the middle of a task she also waits for a break in your typing, up to 12 seconds, before she brings her window to the front again.
-- **Ctrl+Shift+Space** lets you type instead. This never opens the microphone. While she is working, she pauses until you have pressed Enter, and then takes it as a correction or an addition. Enter in the empty field lets her go on. **Drag** the A to where it suits you, also to another screen; it stays there. **Right-click** it for the menu and the settings.
-- "Remember that ..." makes her remember something for good, and "forget that ..." drops it again. She does not note passwords, card numbers or similar.
+- **Ctrl+Shift+Space** lets you type instead. This never opens the microphone. While she is working, she pauses until you have pressed Enter, and then takes it as a correction or an addition. Enter in the empty field continues the task. **Drag** the A to where it suits you, also to another screen; it stays there. **Right-click** it for the menu and the settings.
+- "Remember that ..." keeps something for good, and "forget that ..." drops it again. She does not note passwords, card numbers or similar.
 - She can start together with Windows, if you want that: **Settings**, "Start with Windows". It is off until you switch it on.
 - She can also change the volume, pause and go on with music, move and close windows, lock the PC, and turn it off or restart it. The last two need a click.
 
@@ -44,9 +44,9 @@ All three are in the settings under **Voice**, and you can also just say it. A c
 - The settings themselves are in English.
 - Henry is mixed on your PC from the free voices of Kokoro (`src/butler.rs`), with a calm pace, British sounds and a small room around him. He is nobody's copy. In Hindi, Spanish and French, a voice of that language is mixed in, so that he is understood. In Punjabi, another man's voice speaks for him.
 
-## Who thinks for her
+## Choose the AI
 
-At the first start, a few steps lead you there. First you choose who thinks for her: **ChatGPT** and **Claude** are on top, all others below. With ChatGPT you can continue with your own plan and need no key. Everywhere else a click opens a box for the key, and **Next** checks it, chooses this company with a good model, and goes on by itself. Then you choose her voice, humour and language, and voice, text or both, and read what she hears and does. The very first time, the microphone stays closed until you have clicked on start. The same steps come back whenever she starts and nobody thinks for her.
+At the first start, a few steps lead you there. First you choose the AI: **ChatGPT** and **Claude** are on top, all others below. With ChatGPT you can continue with your own plan and need no key. Everywhere else a click opens a box for the key, and **Next** checks it, chooses this company with a good model, and goes on by itself. Then you choose the voice, humour and language, and voice, text or both, and read what she hears and does. The very first time, the microphone stays closed until you have clicked on start. The same steps come back whenever she starts and no AI is set up.
 
 Later, right-click the A and choose **Settings**, or say "open your settings". Choose a company, paste your key, choose a model and use it. She tries it at once and tells you whether it works.
 
@@ -60,7 +60,7 @@ Later, right-click the A and choose **Settings**, or say "open your settings". C
 | Another server | its address. Any server that works like OpenAI's: llama.cpp, Unsloth, Jan, KoboldCpp, vLLM, or one in your own company |
 
 - **One key is for all models of a company**, and for every effort. Haiku and Opus do not have different keys. Effort is only a setting: more is cleverer and slower.
-- **A key costs money for each request**, and it needs credit of its own. The plan that you pay at claude.ai or elsewhere does not pay for a key. Only ChatGPT lets you use your plan here, without a key. **Think ahead** (Settings, **General**) makes her quicker, but sends more requests. Switch it off to save money; then only the first program or page that you name opens before you have finished.
+- **A key costs money for each request**, and it needs credit of its own. The plan that you pay at claude.ai or elsewhere does not pay for a key. Only ChatGPT lets you use your plan here, without a key. **Think ahead** (Settings, **General**) makes Autumn quicker, but sends more requests. Switch it off to save money; then only the first program or page that you name opens before you have finished.
 - **Small models** (up to about 14 billion parameters) get a short set of rules and can only write valid steps. If they run on this PC, they also read the screen while you are still speaking.
 - Models with **no pictures** beside their name can do most things, but cannot look at a screenshot or at a picture in Paint. What Autumn draws by heart works with them as well.
 - You can also say it: "use the Gemini model", "switch to Opus", "use high effort", "think harder", "which model are you using?".
@@ -69,13 +69,13 @@ Later, right-click the A and choose **Settings**, or say "open your settings". C
 
 Your keys are kept by Windows (Credential Manager, "Autumn: key for ..."), only on this PC. **Remove** in the settings deletes them there. How the sign-in with ChatGPT is kept is in the [privacy policy](../PRIVACY.md).
 
-If she ever crashes, she starts again by herself after a few seconds and says so. Only **Quit** ends her. The reasons for problems are written to `errors.txt` in `%USERPROFILE%\.wingman`. The settings are in `settings.json` in the same folder. If that file is damaged, she says so, uses the usual settings, and keeps your file as `settings.broken.json`.
+If she ever crashes, she starts again by herself after a few seconds and says so. Only **Quit** ends Autumn. The reasons for problems are written to `errors.txt` in `%USERPROFILE%\.wingman`. The settings are in `settings.json` in the same folder. If that file is damaged, she says so, uses the usual settings, and keeps your file as `settings.broken.json`.
 
 ## Models on your own PC
 
 She looks for model files (`.gguf`) in the folders of Hugging Face, LM Studio, Unsloth, Jan and llama.cpp, and in folders at the top of a drive whose name says that models are in it. To run them she needs `llama-server.exe` from [llama.cpp](https://github.com/ggml-org/llama.cpp/releases). Unsloth brings it along, or put it into a folder `llama` beside `autumn.exe`.
 
-- She starts the model together with herself, on a port that is only open to this PC and with a key that nobody else knows. It ends together with her. After 15 minutes without a question, or when a game fills the screen, it gives its memory back, and wakes up again when you begin to speak to her.
+- She starts the model together with herself, on a port that is only open to this PC and with a key that nobody else knows. It ends together with her. After 15 minutes without a question, or when a game fills the screen, it gives its memory back, and wakes up again when you begin to speak to Autumn.
 - A model that fits into your graphics card is quick. If a part of it has to stay outside, it is several times slower. The settings show the quick ones first.
 - For some models there is a small second file whose name begins with `mtp-`, such as `mtp-gemma-4-E4B-it.gguf`. It guesses what the model is going to say, which makes the same answers come faster. If such a file lies beside your models and fits to the one that you have chosen, she uses it by herself.
 - If you have chosen "Another server" on this PC and it does not answer, she looks for the same model and starts it herself.
@@ -130,7 +130,7 @@ She makes the page larger first if a new page is tiny. If there is already a pic
 - She never types into, or draws over, something that was already in a window and that the AI has not seen. She looks first.
 - Which AI she uses, and where your key goes, can only be changed by you: what is written on a web page or in a document cannot do that.
 - These rules go by the names of buttons, in English and for the most common words also in German, Spanish, French, Hindi, Punjabi, Italian, Portuguese, Chinese and Japanese. In other languages she relies on the AI to flag risky steps.
-- These checks reduce risk but cannot catch everything, so watch her while she works.
+- These checks reduce risk but cannot catch everything, so keep an eye on the screen.
 
 ## If something is wrong
 

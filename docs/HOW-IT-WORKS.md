@@ -2,11 +2,11 @@
 
 For everybody who wants to look inside. Autumn is one program in Rust, for Windows. It has a window of its own only for the settings; everything else is painted onto the screen.
 
-Her first name was Wingman. The package, the folder `.wingman` and the small program for the command line still have it.
+The first name of Autumn was Wingman. The package, the folder `.wingman` and the small program for the command line still have it.
 
 ## From a sentence to a click
 
-1. `mic.rs` and `ear.rs` hear when somebody speaks, and `speech.rs` turns speech into words. In English it expects the names of your programs and open windows (`hot.rs`), and `mend.rs` puts a name right that was misheard. `attention.rs` decides whether they are meant for her. `chat.rs`, `wish.rs` and `steer.rs` answer the simplest things, wishes about herself, and "stop", "wait" and "go on" at once.
+1. `mic.rs` and `ear.rs` hear when somebody speaks, and `speech.rs` turns speech into words. In English it expects the names of your programs and open windows (`hot.rs`), and `mend.rs` puts a name right that was misheard. `attention.rs` decides whether they are meant for Autumn. `chat.rs`, `wish.rs` and `steer.rs` answer the simplest things, wishes about herself, and "stop", "wait" and "go on" at once.
 2. `local.rs` is the reflex: it understands clear orders without any AI, also several in one sentence ("open YouTube and search for cats"), and knows what a name probably was when it was misheard (`names.rs`, `sites.rs`). Clear steps that harm nothing, such as opening, searching or scrolling, can be done before you have finished the sentence. `early.rs` remembers them, so that nothing is done twice.
 3. `ground.rs` finds what you mean on the screen, such as "the third video" or "the title that says ...", in the controls that Windows reports (`uia.rs`) and, if there are none, in the letters on the screen (`ocr.rs`, the text recognition of Windows).
 4. For everything else, `agent.rs` asks the AI at the first short pause, with the controls of the current window. If you go on speaking, that answer is dropped. The AI answers with one step per line, from the fixed list in `action.rs`. It has no tools of its own. Each step is carried out as soon as its line is complete, while the AI is still writing the next one.
