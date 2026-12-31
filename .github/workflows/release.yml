@@ -1,0 +1,62 @@
+# "Run workflow", or a tag such as v1.5.0, makes a draft of a release with the zip
+# in it. Nobody sees the draft until its owner looks at it and publishes it.
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  # Publishing a draft makes its tag, and that needs no second release.
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      new: ${{ steps.look.outputs.new }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ] && gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: look
+    if: needs.look.outputs.new == 'true'
+    uses: ./.github/workflows/build.yml
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: Autumn-windows-x64
+          path: dist
+      - name: Make the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          file="$(ls dist/Autumn-*-windows-x64.zip)"
+          version="${file#dist/Autumn-}"
+          tag="v${version%-windows-x64.zip}"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then
+            echo "The version in Cargo.toml is ${tag#v}, and the tag is $GITHUB_REF_NAME"
+            exit 1
+          fi
+          (cd dist && sha256sum --check ./*.sha256)
+          printf 'Unpack the zip and open `autumn.exe`. This version is not signed, so Windows asks before the first start.\n\nSHA-256: `%s`\n' "$(cut -d' ' -f1 "$file.sha256")" > notes.md
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Autumn ${tag#v}" --notes-file notes.md dist/*

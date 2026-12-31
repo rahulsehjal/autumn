@@ -1,0 +1,42 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Nothing private is in it
+        run: python tools/export.py --check
+      - name: Test
+        # Those that open windows are marked as ignored.
+        run: cargo test --release --locked --lib --bins
+      - name: The examples
+        run: cargo check --release --locked --examples
+      - name: The list of licences is right
+        run: python tools/licences.py --check
+      - name: Get the licences inside ONNX Runtime
+        run: curl.exe --fail --location --retry 3 --output licences/onnxruntime-ThirdPartyNotices.txt https://raw.githubusercontent.com/microsoft/onnxruntime/v1.28.2/ThirdPartyNotices.txt
+      - name: Build and pack
+        run: python tools/pack.py --build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Autumn-windows-x64
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
