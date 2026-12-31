@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="../../releases/latest"><img src="docs/screenshots/hero.png" alt="Autumn, an AI voice assistant, plays a video on a Windows desktop after being asked by voice" width="880"></a>
+  <a href="../../releases/latest"><img src="docs/screenshots/banner.jpg" alt="Autumn, a free, open-source AI voice assistant for Windows 11. Talk to your PC. It just does it." width="880"></a>
 </p>
 
 <h1 align="center">Autumn: AI voice assistant for Windows</h1>
@@ -45,7 +45,7 @@ Autumn is voice control for Windows with an AI behind it, a computer use agent t
 
 | | |
 |---|---|
-| ![She starts while you are still talking](docs/screenshots/early.png) | ![She has a pointer of her own](docs/screenshots/pointer.png) |
+| ![She starts while you are still talking](docs/screenshots/early.png) | ![A second pointer, so yours stays with you](docs/screenshots/pointer.png) |
 | ![You choose the AI: a ChatGPT plan, a key, or a model on your PC](docs/screenshots/any-ai.png) | ![Voices, humours and languages](docs/screenshots/voices.png) |
 | ![She draws in Paint](docs/screenshots/drawing.png) | ![She finds buttons and writes checklists on your screen](docs/screenshots/screen.png) |
 
