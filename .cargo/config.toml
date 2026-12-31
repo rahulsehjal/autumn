@@ -1,0 +1,8 @@
+# Everything from Microsoft's C library is inside the program, so that it starts
+# on a PC where nothing has been installed yet.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+# The first build downloads the speech engine from the releases of sherpa-onnx.
+# To build without the internet, put that archive into a folder and set the
+# variable SHERPA_ONNX_ARCHIVE_DIR to it. See CONTRIBUTING.md.

@@ -1,0 +1,14 @@
+name: An idea
+description: What should she learn?
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to say to her, and what should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What do you need it for?

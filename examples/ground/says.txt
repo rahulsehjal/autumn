@@ -1,0 +1,33 @@
+youtube|Can you open up the first video in another tab the second video in another tab and uh fourth video in another|He's Ready;We Built;I Survived
+youtube|open the second video|We Built
+youtube|open the eighth video|How Trains
+youtube|open the video about the tiny house|Building a Tiny
+youtube|Okay, click on the title which says he is ready to do anything for this job|He's Ready
+youtube|Uh click on the video button videos in the Youtube|Videos
+youtube|open the second short|Dog Sings
+youtube|click on watch later|Watch later
+youtube|click on the search bar|Search
+youtube|play the piano music|Relaxing
+results|open the third video in a new tab|Relaxing
+results|open the last one|
+results|open the sixth video|Cooking
+google|open the first result|Cheap Flights
+google|open the third result|Flights to Goa (GOI)
+google|open the wikipedia one|Goa Airport - Wikipedia
+google|click on images|Images
+google|go to the next page|Next
+google|open make my trip|Goa Flight Tickets
+shop|open the first product|Ergonomic
+shop|open the second item in a new tab|Bluetooth
+shop|click on the trackball mouse|Trackball
+wiki|click on caffeine|
+wiki|go to brewing|Brewing
+wiki|click on log in|Log in
+mail|open the second mail|statement
+mail|open the mail from anna|Anna Bell
+mail|open lunch on friday|Lunch
+mail|click compose|Compose
+form|click on the email address|E-mail
+form|tick I agree to the terms|I agree
+form|click the second edit button|Edit
+form|click create account|Create account

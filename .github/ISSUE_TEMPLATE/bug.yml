@@ -1,0 +1,34 @@
+name: Something is wrong
+description: She did the wrong thing, or nothing, or crashed.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "This page is public. Please take out names, addresses and keys before you paste anything. For a hole in the security, please see SECURITY.md."
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you say or type, and what did she do?
+    validations:
+      required: true
+  - type: textarea
+    id: instead
+    attributes:
+      label: What did you expect?
+  - type: input
+    id: version
+    attributes:
+      label: Version of Autumn and of Windows
+      description: Settings, About. For example 1.5.0 on Windows 11.
+    validations:
+      required: true
+  - type: input
+    id: mind
+    attributes:
+      label: Who thinks for her, and in which language?
+      description: For example ChatGPT with a plan, or Ollama with qwen3.5:4b. English.
+  - type: textarea
+    id: errors
+    attributes:
+      label: The last lines of errors.txt, if they have to do with it
+      description: "It is in the folder %USERPROFILE%\\.wingman"

@@ -1,0 +1,19 @@
+/target/
+/dist/
+/licences/collected/
+# The archive of the speech engine, if somebody keeps a copy here.
+/vendor/*.tar.bz2
+# Recordings, models and what a test leaves behind.
+*.wav
+*.gguf
+*.onnx
+*.log
+*.raw
+out*.txt
+# Nothing private belongs here.
+.env
+*.pem
+*.key
+.wingman/
+.claude/
+__pycache__/

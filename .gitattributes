@@ -1,0 +1,8 @@
+# The files stay as they are, byte for byte. Tests and checksums count on it.
+* -text
+*.pcm binary
+*.ttf binary
+*.bin binary
+*.safetensors binary
+vendor/** linguist-vendored
+assets/reicon.txt linguist-vendored

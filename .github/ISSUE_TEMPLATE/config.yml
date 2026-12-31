@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A hole in the security
+    url: https://github.com/rahulsehjal/autumn/security/advisories/new
+    about: Please tell us in private. Nobody else sees it.
