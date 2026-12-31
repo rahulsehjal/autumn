@@ -2,7 +2,7 @@
 
 For Autumn, the voice assistant for Windows by Rahul Sehjal. Last changed on 31 December 2026, for version 1.5.
 
-**In short:** Autumn has no server and no account of her own, shows no advertisements and counts nothing. We, who make her, get nothing from you. Your voice is turned into words on your PC. What you ask goes to the AI that **you** choose, or stays on your PC if that AI runs there. Only what is searched or opened on the web goes to that website.
+**In short:** Autumn has no server and no account of her own, shows no advertisements and counts nothing. We, the makers of Autumn, get nothing from you. Your voice is turned into words on your PC. What you ask goes to the AI that **you** choose, or stays on your PC if that AI runs there. Only what is searched or opened on the web goes to that website.
 
 ## The microphone
 
@@ -25,7 +25,7 @@ Autumn sends it straight from your PC to that company, over an encrypted connect
 | The text of a whole page or document | If you ask her to read it, or if your request needs it |
 | Your key, or the proof that you are signed in | With every request, and only to the company that it belongs to |
 
-- What is in a password box is never read. Most keys of AI companies and of websites for programmers are recognised, and taken out of the text of a window or page before it is sent. Other secrets are not recognised, and in a picture nothing can be taken out. So close such a window before you ask her something.
+- What is in a password box is never read. Most keys of AI companies and of websites for programmers are recognised, and taken out of the text of a window or page before it is sent. Other secrets are not recognised, and in a picture nothing can be taken out. So close such a window before you ask something.
 - The names of your programs and open windows also help her to hear better in English. That happens on your PC. The list of your programs is never sent as a whole.
 - **Clear orders** such as "open Chrome" or "scroll down" are done without any AI, and send nothing to one.
 - **With a model on your PC** (This computer, Ollama, LM Studio) nothing of this leaves it. The exceptions are models of Ollama whose name ends in "cloud", and what is looked up on the web.
@@ -70,7 +70,7 @@ Except for `chatgpt.bin`, these are plain files that other programs of your Wind
 
 ## Children
 
-Autumn is not made for children, and most AI companies ask for a certain age. We know nothing about who uses her.
+Autumn is not made for children, and most AI companies ask for a certain age. We know nothing about who uses Autumn.
 
 ## Changes and questions
 

@@ -51,7 +51,7 @@ New-Item -Force $env:USERPROFILE\.wingman\for-tests
 
 - Look at the code around yours and write like that: plain, dense, early returns, no layers that nobody needs. We do not use `rustfmt`.
 - Comments are short sentences in simple English, and say **why**.
-- A new crate needs a very good reason. The same goes for everything that makes her slower.
+- A new crate needs a very good reason. The same goes for everything that makes Autumn slower.
 - What the user sees has very few words, only dark and light tones, and no underlines. Icons are from Reicon.
 - New sentences that she says also belong into `src/tongue/english.txt` and into the lists of the other languages. A test tells you if one is missing.
 - If the crates change, run `python tools/licences.py`.

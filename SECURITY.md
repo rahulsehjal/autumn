@@ -1,6 +1,6 @@
 # Security
 
-Autumn can click, type and open things on a PC. So mistakes in her matter, and we are glad about everybody who finds one.
+Autumn can click, type and open things on a PC. So mistakes matter, and we are glad about everybody who finds one.
 
 ## Telling us
 
@@ -17,6 +17,6 @@ This is a project of one person in their free time. You will get an answer as so
 
 ## What we know already
 
-- The checks go by the names of buttons and by what the AI says. They make risks smaller but cannot catch everything. Watch her while she works.
-- Programs that already run as your Windows user can read her files, as they can read all your others.
+- The checks go by the names of buttons and by what the AI says. They make risks smaller but cannot catch everything. Keep an eye on the screen.
+- Programs that already run as your Windows user can read the files of Autumn, as they can read all your others.
 - The releases are not signed yet. Every release says the SHA-256 of its zip, so that you can compare it.
